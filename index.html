@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="ro" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4F46E5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Grile UMFCV" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234F46E5'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='22'%3EUMF%3C/text%3E%3C/svg%3E" />
+  <title>UMFCV 2026 — Platformă Generator de Teste (Biologie &amp; Chimie)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F6FA;
+      --surface: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --surface-3: #EEF2F7;
+      --text: #0F172A;
+      --text-2: #475569;
+      --text-3: #94A3B8;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --primary-soft: rgba(79, 70, 229, 0.10);
+      --primary-border: rgba(79, 70, 229, 0.30);
+      --bio: #059669;
+      --bio-soft: rgba(5, 150, 105, 0.10);
+      --chem: #7C3AED;
+      --chem-soft: rgba(124, 58, 237, 0.10);
+      --ok: #10B981;
+      --ok-soft: rgba(16, 185, 129, 0.12);
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --err: #EF4444;
+      --err-soft: rgba(239, 68, 68, 0.12);
+      --radius: 14px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px -10px rgba(15, 23, 42, 0.08);
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+      --img-filter: none;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B1120;
+      --surface: #111827;
+      --surface-2: #161F33;
+      --surface-3: #1E293B;
+      --text: #F1F5F9;
+      --text-2: #94A3B8;
+      --text-3: #64748B;
+      --border: #1E293B;
+      --border-strong: #334155;
+      --primary: #6366F1;
+      --primary-hover: #818CF8;
+      --primary-soft: rgba(99, 102, 241, 0.16);
+      --primary-border: rgba(99, 102, 241, 0.42);
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+      --img-filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* Top App Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0.7rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .logo-group { display: flex; align-items: center; gap: 0.7rem; }
+
+    .logo-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4F46E5, #7C3AED);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    }
+
+    .logo-text { font-weight: 700; font-size: 1rem; letter-spacing: -0.02em; }
+    .logo-sub { font-size: 0.72rem; color: var(--text-2); display: block; margin-top: -2px; }
+
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface-3);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      padding: 0.42rem 0.9rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-2);
+      transition: all 0.18s;
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-right { display: flex; align-items: center; gap: 0.5rem; }
+
+    .icon-btn {
+      padding: 0.45rem 0.75rem;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.16s;
+    }
+
+    .icon-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .icon-btn.active { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+
+    .main-wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.5rem 1.4rem 4rem;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.22s ease-out; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================================
+       VIEW 1: TEST GENERATOR / BUILDER
+       ========================================================================= */
+    .builder-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) { .builder-layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.35rem 1.45rem;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-sub { font-size: 0.82rem; color: var(--text-2); margin-bottom: 1.1rem; }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transition: all 0.18s;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .preset-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .preset-btn strong { font-size: 0.88rem; color: var(--text); }
+    .preset-btn span { font-size: 0.75rem; color: var(--text-2); }
+
+    .disc-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .disc-pills { display: inline-flex; gap: 0.4rem; }
+
+    .disc-pill {
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-2);
+    }
+
+    .disc-pill.active-bio { background: var(--bio-soft); border-color: var(--bio); color: var(--bio); }
+    .disc-pill.active-chem { background: var(--chem-soft); border-color: var(--chem); color: var(--chem); }
+
+    .chapters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+      gap: 0.55rem;
+      max-height: 620px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    @media (max-width: 640px) {
+      .navbar-inner { padding: 0.6rem 0.85rem; }
+      .main-wrap { padding: 1rem 0.85rem 3.5rem; }
+      .card, .q-stage-card { padding: 1.05rem 1rem; }
+      .q-stem-text { font-size: 1rem; }
+      .opt-card { padding: 0.78rem 0.8rem; gap: 0.65rem; }
+      .opt-card-text { font-size: 0.92rem; }
+      .nav-tabs { width: 100%; justify-content: space-between; }
+      .nav-tab { flex: 1; text-align: center; padding: 0.42rem 0.4rem; font-size: 0.76rem; }
+    }
+
+    .chap-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      transition: all 0.15s;
+    }
+
+    .chap-item.checked { background: var(--primary-soft); border-color: var(--primary-border); }
+
+    .chap-check-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chap-check-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .chap-name { font-size: 0.83rem; font-weight: 600; line-height: 1.3; color: var(--text); }
+    .chap-meta { font-family: var(--mono); font-size: 0.69rem; color: var(--text-2); margin-top: 2px; }
+
+    .chap-cap-input {
+      width: 58px;
+      padding: 0.28rem 0.35rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-align: center;
+    }
+
+    .chap-cap-input::placeholder { color: var(--text-3); font-size: 0.68rem; }
+
+    .config-panel { position: sticky; top: 4.5rem; display: flex; flex-direction: column; gap: 1rem; }
+    .form-group { margin-bottom: 0.9rem; }
+
+    .form-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-2);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.38rem;
+    }
+
+    .num-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .input-box { display: flex; flex-direction: column; gap: 0.22rem; }
+    .input-box span { font-size: 0.73rem; color: var(--text-2); }
+
+    .styled-input, .styled-select {
+      width: 100%;
+      padding: 0.52rem 0.7rem;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      font-size: 0.85rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .styled-input:focus, .styled-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .checkbox-opt {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-2);
+      cursor: pointer;
+      margin-top: 0.45rem;
+    }
+
+    .checkbox-opt input { accent-color: var(--primary); width: 15px; height: 15px; }
+
+    .primary-cta {
+      width: 100%;
+      padding: 0.85rem 1.2rem;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #6366F1);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.34);
+      transition: transform 0.14s, filter 0.15s;
+    }
+
+    .primary-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .primary-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .pool-summary-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.78rem;
+      color: var(--text-2);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .pool-summary-box strong { color: var(--text); font-family: var(--mono); }
+
+    /* =========================================================================
+       VIEW 2: ACTIVE TEST SOLVER (TEXT-FIRST + COMPOUND DIAGRAM ONLY)
+       ========================================================================= */
+    .solver-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1000px) { .solver-layout { grid-template-columns: 1fr; } }
+
+    .solver-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+      padding: 0.8rem 1.1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .timer-badge {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      background: var(--surface-3);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .q-stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.55rem 1.75rem;
+    }
+
+    .q-stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-bottom: 0.95rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .q-num-pill {
+      font-family: var(--mono);
+      font-size: 1.12rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .badge-cs { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .badge-cm { background: var(--surface-3); color: var(--text-2); border: 1px solid var(--border-strong); }
+    .badge-bio { background: var(--bio-soft); color: var(--bio); }
+    .badge-chem { background: var(--chem-soft); color: var(--chem); }
+
+    /* Clean Digital Question Stem */
+    .q-stem-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.62;
+      color: var(--text);
+      margin-bottom: 1.15rem;
+    }
+
+    .q-stem-text sub, .opt-card-text sub { font-size: 0.75em; line-height: 0; vertical-align: sub; }
+    .q-stem-text sup, .opt-card-text sup { font-size: 0.75em; line-height: 0; vertical-align: super; }
+
+    /* Chemical Compound Diagram Card (ONLY shown on Chemistry questions with 2D structures!) */
+    .compound-frame {
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      margin: 0 0 1.25rem;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .compound-frame.visible { display: flex; }
+
+    [data-theme="dark"] .compound-frame {
+      background: #141925;
+      border-color: #2A3447;
+    }
+
+    .compound-frame img {
+      display: block;
+      max-width: 100%;
+      max-height: 360px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .compound-frame.opt-diag-mode img {
+      max-height: 520px;
+    }
+
+    [data-theme="dark"] .compound-frame img {
+      filter: var(--img-filter);
+    }
+
+    .compound-caption {
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Full-Width Digital Text Option Cards */
+    .options-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .options-stack.compact-ae {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.6rem;
+    }
+
+    .opt-card {
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .options-stack.compact-ae .opt-card {
+      justify-content: center;
+      align-items: center;
+      padding: 0.9rem 0.5rem;
+    }
+
+    .opt-card:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface);
+      transform: translateY(-1px);
+    }
+
+    .opt-letter-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.8px solid var(--border-strong);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.16s;
+    }
+
+    .opt-card-text {
+      font-size: 0.96rem;
+      line-height: 1.5;
+      color: var(--text);
+      flex: 1;
+      padding-top: 2px;
+    }
+
+    .opt-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .opt-card.selected .opt-letter-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Post-Check / Review Option States */
+    .opt-card.rev-hit {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+    }
+    .opt-card.rev-hit .opt-letter-circle { background: var(--ok); border-color: var(--ok); color: #fff; }
+
+    .opt-card.rev-miss {
+      border-color: var(--warn);
+      border-style: dashed;
+      background: var(--warn-soft);
+    }
+    .opt-card.rev-miss .opt-letter-circle { border-color: var(--warn); color: var(--warn); }
+
+    .opt-card.rev-wrong {
+      border-color: var(--err);
+      background: var(--err-soft);
+    }
+    .opt-card.rev-wrong .opt-letter-circle { background: var(--err); border-color: var(--err); color: #fff; }
+
+    .opt-status-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      align-self: center;
+      padding: 0.16rem 0.48rem;
+      border-radius: 6px;
+    }
+
+    .feedback-banner {
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .q-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .btn-sec {
+      padding: 0.55rem 1rem;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .btn-sec:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn-sec:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-prim {
+      padding: 0.55rem 1.15rem;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .btn-prim:hover { background: var(--primary-hover); }
+
+    /* Right Sidebar Question Navigator Grid */
+    .nav-sidebar { position: sticky; top: 4.5rem; }
+
+    .q-dots-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.38rem;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 3px;
+      margin: 0.85rem 0;
+    }
+
+    .q-dot {
+      padding: 0.42rem 0.2rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-2);
+      text-align: center;
+      transition: all 0.14s;
+    }
+
+    .q-dot.current { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); color: var(--primary); }
+    .q-dot.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .q-dot.warn-sel { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+    .q-dot.flagged { outline: 2px solid var(--warn); outline-offset: -2px; }
+    .q-dot.st-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .q-dot.st-part { background: var(--warn); color: #fff; border-color: var(--warn); }
+    .q-dot.st-err { background: var(--err); color: #fff; border-color: var(--err); }
+
+    /* Results & History */
+    .grade-hero {
+      text-align: center;
+      padding: 2rem 1.5rem;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+      border: 1px solid var(--primary-border);
+      margin-bottom: 1.4rem;
+    }
+
+    .grade-big {
+      font-family: var(--mono);
+      font-size: clamp(3.2rem, 8vw, 4.8rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--primary);
+      line-height: 1.05;
+    }
+
+    .stats-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.8rem;
+      margin-top: 1.25rem;
+      text-align: left;
+    }
+
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+
+    .stat-tile small { font-size: 0.72rem; color: var(--text-2); text-transform: uppercase; font-weight: 600; }
+    .stat-tile strong { display: block; font-size: 1.35rem; font-family: var(--mono); margin-top: 2px; }
+
+    .history-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .history-table th, .history-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
+    .history-table th { font-size: 0.72rem; text-transform: uppercase; color: var(--text-2); }
+
+    /* Print / PDF Stylesheet */
+    @media print {
+      .navbar, .nav-sidebar, .solver-topbar, .q-nav-footer, #builderView, #historyView, #solverView {
+        display: none !important;
+      }
+      body { background: #fff !important; color: #000 !important; }
+      #printContainer { display: block !important; font-family: Georgia, serif; }
+      .print-q-block {
+        page-break-inside: avoid;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 10px 0;
+        margin-bottom: 8px;
+      }
+      .print-q-block img { max-width: 90%; max-height: 220px; object-fit: contain; display: block; margin: 8px 0; }
+      .print-opts { margin-left: 18px; margin-top: 4px; font-size: 13px; line-height: 1.5; }
+    }
+
+    #printContainer { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="logo-group">
+        <div class="logo-badge">UMF</div>
+        <div>
+          <span class="logo-text">UMFCV 2026 · Generator Teste</span>
+          <span class="logo-sub" id="dbLoadedSubtitle">Se încarcă baza de date...</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-view="builderView">⚙️ Generator Test</button>
+        <button class="nav-tab" data-view="solverView" id="solverTabBtn">📝 Test Activ</button>
+        <button class="nav-tab" data-view="historyView">📊 Istoric &amp; Greșeli</button>
+      </nav>
+
+      <div class="nav-right">
+        <button class="icon-btn active" id="soundToggleBtn" title="Sunete discrete">🔊 Sunet</button>
+        <button class="icon-btn" id="themeToggleBtn" title="Temă Light / Dark">🌙 Dark</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- VIEW 1: GENERATOR DE TESTE -->
+    <section id="builderView" class="view-section active">
+      <div class="presets-grid">
+        <button class="preset-btn" id="presetOfficialBtn">
+          <strong>🎯 Simulare Oficială Admitere (100 grile)</strong>
+          <span>80 Bio (14 CS* + 66 CM) · 20 Chimie (4 CS* + 16 CM)</span>
+        </button>
+        <button class="preset-btn" id="presetQuick25Btn">
+          <strong>⚡ Test Rapid (25 grile)</strong>
+          <span>20 Bio (4 CS* + 16 CM) · 5 Chimie (1 CS* + 4 CM)</span>
+        </button>
+        <button class="preset-btn" id="presetBioOnlyBtn">
+          <strong>🧬 Doar Biologie (50 grile)</strong>
+          <span>10 CS* + 40 CM din capitolele bifate</span>
+        </button>
+        <button class="preset-btn" id="presetMistakesBtn">
+          <strong>🔁 Recapitulare Grile Greșite</strong>
+          <span id="mistakesPresetSub">Reia grilele la care nu ai luat 5p</span>
+        </button>
+      </div>
+
+      <div class="builder-layout">
+        <div class="card">
+          <div class="card-title">
+            <span>1. Alege Capitolele din Ambele Cărți</span>
+            <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-2);">Opțional: setează <code>Max</code> per capitol</span>
+          </div>
+          <p class="card-sub">Text digital curat pentru toate cele 23 capitole de <em>Biologie</em> și 9 capitole de <em>Chimie</em> (cu imagini exclusiv pentru compușii chimici 2D desenați).</p>
+
+          <div class="disc-bar">
+            <div class="disc-pills">
+              <button class="disc-pill active-bio" id="tabBioBtn">Biologie (23 cap.)</button>
+              <button class="disc-pill" id="tabChemBtn">Chimie Organică (9 cap.)</button>
+            </div>
+            <div style="display: flex; gap: 0.4rem;">
+              <button class="icon-btn" id="selectAllCurDiscBtn">✓ Bifează toate</button>
+              <button class="icon-btn" id="clearAllCurDiscBtn">✕ Debifează toate</button>
+            </div>
+          </div>
+
+          <div class="chapters-grid" id="chaptersGrid"></div>
+        </div>
+
+        <div class="config-panel">
+          <div class="card">
+            <div class="card-title">2. Parametri Test</div>
+            <p class="card-sub">Configurează numărul de grile simple (<code>*</code>) și multiple.</p>
+
+            <div class="form-group">
+              <label class="form-label" style="color: var(--bio);">Biologie (din capitolele bifate)</label>
+              <div class="num-row-2">
+                <div class="input-box">
+                  <span>Complement Simplu (*)</span>
+                  <input type="number" min="0" max="500" class="styled-input" id="inpBioCS" value="14" />
+                </div>
+                <div class="input-box">
+                  <span>Complement Multiplu</span>
+                  <input type="number" min="0" max="1500" class="styled-input" id="inpBioCM" value="66" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" style="color: var(--chem);">Chimie Organică (din capitolele bifate)</label>
+              <div class="num-row-2">
+                <div class="input-box">
+                  <span>Complement Simplu (*)</span>
+                  <input type="number" min="0" max="500" class="styled-input" id="inpChemCS" value="4" />
+                </div>
+                <div class="input-box">
+                  <span>Complement Multiplu</span>
+                  <input type="number" min="0" max="1000" class="styled-input" id="inpChemCM" value="16" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Mod de lucru</label>
+              <select class="styled-select" id="selMode">
+                <option value="exam">Mod Simulare Examen (nota și baremul la final)</option>
+                <option value="study">Mod Antrenament / Învață (verificare pe loc)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Ordinea grilelor</label>
+              <select class="styled-select" id="selOrder">
+                <option value="official">Oficială UMFCV (Bio CS* → Bio CM → Chimie CS* → Chimie CM)</option>
+                <option value="discipline">Pe discipline amestecat (Bio → Chimie)</option>
+                <option value="fullmix">Amestecat complet (Mix 100%)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Filtru selecție grile</label>
+              <select class="styled-select" id="selPoolFilter">
+                <option value="all">Toate grilele din capitolele bifate</option>
+                <option value="unseen">Doar grile nerezolvate încă</option>
+                <option value="mistakes">Doar grile greșite / parțiale anterior</option>
+                <option value="smart">Smart: prioritizează greșitele + nerezolvatele</option>
+              </select>
+              <label class="checkbox-opt">
+                <input type="checkbox" id="chkBlindMode" />
+                <span>Ascunde capitolul în timpul rezolvării (Mod Orb)</span>
+              </label>
+            </div>
+
+            <div class="pool-summary-box" id="poolSummaryBox"></div>
+
+            <div style="margin-top: 1rem;">
+              <button class="primary-cta" id="generateTestBtn">🚀 Generează &amp; Începe Testul</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TEST ACTIV & REZULTATE -->
+    <section id="solverView" class="view-section">
+      <div id="noActiveTestMsg" class="card" style="text-align: center; padding: 3rem 1.5rem;">
+        <h2 style="margin-bottom: 0.5rem;">Nu ai niciun test activ</h2>
+        <p style="color: var(--text-2); margin-bottom: 1.2rem;">Alege capitolele și numărul de grile din Generator pentru a porni un test nou.</p>
+        <button class="btn-prim" onclick="switchView('builderView')">Mergi la Generator</button>
+      </div>
+
+      <div id="activeTestContainer" style="display: none;">
+        <!-- Results Summary -->
+        <div id="resultsDashboard" style="display: none;">
+          <div class="grade-hero">
+            <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-2);">
+              NOTA OFICIALĂ UMFCV · 2 ZECIMALE FĂRĂ ROTUNJIRE
+            </div>
+            <div class="grade-big" id="resGradeBig">1.00</div>
+            <div style="font-family: var(--mono); font-size: 0.82rem; color: var(--text-2); margin-top: 0.3rem;" id="resFormulaLine"></div>
+
+            <div class="stats-4">
+              <div class="stat-tile">
+                <small>Punctaj Total</small>
+                <strong id="resPtsTotal">0 / 0 p</strong>
+                <span style="font-size: 0.75rem; color: var(--text-2);" id="resBreakdown"></span>
+              </div>
+              <div class="stat-tile">
+                <small>Biologie</small>
+                <strong id="resBioPts">—</strong>
+                <span style="font-size: 0.75rem; color: var(--text-2);" id="resBioGrade"></span>
+              </div>
+              <div class="stat-tile">
+                <small>Chimie Organică</small>
+                <strong id="resChemPts">—</strong>
+                <span style="font-size: 0.75rem; color: var(--text-2);" id="resChemGrade"></span>
+              </div>
+              <div class="stat-tile">
+                <small>Timp &amp; Concordanțe</small>
+                <strong id="resTimeTaken">00:00</strong>
+                <span style="font-size: 0.75rem; color: var(--text-2);" id="resConcTotal"></span>
+              </div>
+            </div>
+
+            <div style="margin-top: 1.25rem; display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap;">
+              <button class="btn-prim" id="retryMistakesFromResultBtn">🔁 Refă doar grilele greșite din acest test</button>
+              <button class="btn-sec" id="exportPdfFromResultBtn">🖨️ Printează / Salvează PDF (+ Barem)</button>
+              <button class="btn-sec" onclick="switchView('builderView')">⚙️ Generează alt test</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: 1.25rem;">
+            <div class="card-title">Performanță pe capitole</div>
+            <table class="history-table" id="resChaptersTable">
+              <thead><tr><th>Disciplină</th><th>Capitol</th><th>Grile</th><th>Punctaj</th><th>Procent</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Solver Top Bar -->
+        <div class="solver-topbar">
+          <div style="display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;">
+            <span class="badge badge-cs" id="activeModeBadge">Mod Examen</span>
+            <button class="timer-badge" id="timerBtn" title="Click pentru pauză / reluare">
+              ⏱️ <span id="timerText">00:00:00</span>
+            </button>
+            <span style="font-size: 0.82rem; color: var(--text-2);" id="progressLabel">Completate: 0 / 0</span>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+            <button class="icon-btn" id="exportPdfBtn" title="Printează sau salvează testul ca PDF">🖨️ PDF</button>
+            <button class="icon-btn" id="exportHtmlBtn" title="Salvează acest test ca fișier HTML individual">📥 Export HTML</button>
+            <button class="btn-prim" id="finishTestBtn">✓ Finalizează &amp; Calculează Nota</button>
+          </div>
+        </div>
+
+        <!-- Question Stage + Navigator -->
+        <div class="solver-layout">
+          <div class="q-stage-card">
+            <div class="q-stage-header">
+              <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
+                <span class="q-num-pill" id="stageQNum">1.</span>
+                <span class="badge" id="stageTypeBadge"></span>
+                <span class="badge" id="stageSubjBadge"></span>
+                <span style="font-size: 0.8rem; color: var(--text-2);" id="stageChapName"></span>
+              </div>
+              <button class="icon-btn" id="flagQBtn" title="Marchează pentru revizuire (F)">🚩 Marchează</button>
+            </div>
+
+            <!-- Crisp Digital Question Stem -->
+            <div class="q-stem-text" id="stageStemText"></div>
+
+            <!-- Chemical Compound Diagram (ONLY displayed for Chemistry questions with 2D drawn compounds!) -->
+            <div class="compound-frame" id="compoundFrame">
+              <span class="compound-caption">Structură chimică din culegere</span>
+              <img id="compoundImg" alt="Compus chimic" />
+            </div>
+
+            <!-- Study / Review Feedback Banner -->
+            <div id="studyFeedbackBanner" class="feedback-banner" style="display: none;"></div>
+
+            <!-- Interactive Digital Options a-e -->
+            <div class="options-stack" id="optionsStack"></div>
+
+            <!-- Bottom Navigation -->
+            <div class="q-nav-footer">
+              <button class="btn-sec" id="prevQBtn">← Anterioara</button>
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <button class="btn-prim" id="studyCheckBtn" style="display: none;">✓ Verifică răspunsul (Enter)</button>
+                <span style="font-size: 0.74rem; color: var(--text-3); font-family: var(--mono);">Taste: A–E · ← / →</span>
+              </div>
+              <button class="btn-prim" id="nextQBtn">Următoarea →</button>
+            </div>
+          </div>
+
+          <aside class="card nav-sidebar">
+            <div class="card-title">
+              <span>Navigator Grile</span>
+              <span style="font-family: var(--mono); font-size: 0.78rem; color: var(--text-2);" id="navCountRatio">0/0</span>
+            </div>
+            <div style="font-size: 0.72rem; color: var(--text-2);">
+              <code>*</code> = Complement simplu · Portocaliu = avertisment anulare CM (1 sau 5 marcate)
+            </div>
+            <div class="q-dots-grid" id="qDotsGrid"></div>
+            <button class="icon-btn" style="width:100%; justify-content:center;" id="jumpNextUnansweredBtn">Salt la următoarea nemarcată</button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ISTORIC & STATISTICI -->
+    <section id="historyView" class="view-section">
+      <div class="stats-4" style="margin-top: 0; margin-bottom: 1.4rem;">
+        <div class="stat-tile"><small>Teste Finalizate</small><strong id="histTotalTests">0</strong></div>
+        <div class="stat-tile"><small>Medie Note</small><strong id="histAvgGrade">—</strong></div>
+        <div class="stat-tile"><small>Grile Unice Rezolvate</small><strong id="histUniqueSeen">0 / 3762</strong></div>
+        <div class="stat-tile"><small>Grile de Recapitulat (&lt;5p)</small><strong id="histMistakesCount" style="color: var(--err);">0</strong></div>
+      </div>
+
+      <div class="card" style="margin-bottom: 1.4rem;">
+        <div class="card-title">
+          <span>Istoric Teste Salvate</span>
+          <button class="icon-btn" id="clearHistoryBtn" style="color: var(--err);">🗑️ Șterge istoricul</button>
+        </div>
+        <div style="overflow-x: auto; margin-top: 0.75rem;">
+          <table class="history-table">
+            <thead><tr><th>Data</th><th>Mod</th><th>Grile</th><th>Punctaj</th><th>Nota UMFCV</th><th>Timp</th></tr></thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Progres &amp; Acuratețe pe Capitole</div>
+        <div style="overflow-x: auto; margin-top: 0.75rem;">
+          <table class="history-table">
+            <thead><tr><th>Disciplină</th><th>Capitol</th><th>Rezolvate</th><th>Greșite (&lt;5p)</th><th>Acuratețe (5p)</th></tr></thead>
+            <tbody id="chapterStatsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="printContainer"></div>
+  <script src="umfcv_bundle.js"></script>
+
+  <script>
+    const DB = window.UMFCV_DB || { chapters: [], questions: [] };
+    const CHAPTER_MAP = new Map(DB.chapters.map(c => [c.id, c]));
+
+    const ALL_OPTS = ['a', 'b', 'c', 'd', 'e'];
+    const CAUSE_EFFECT_LABELS = {
+      a: 'Ambele afirmații sunt adevărate și între ele există o relație cauză-efect.',
+      b: 'Ambele afirmații sunt adevărate, dar între ele nu există o relație cauză-efect.',
+      c: 'Prima afirmație este adevărată, iar a doua este falsă.',
+      d: 'Prima afirmație este falsă, iar a doua este adevărată.',
+      e: 'Ambele afirmații sunt false.'
+    };
+
+    const STATS_KEY = 'umfcv_2026_platform_stats_v1';
+    let userStats = loadUserStats();
+
+    function loadUserStats() {
+      try {
+        const raw = localStorage.getItem(STATS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { tests: [], qStats: {} };
+    }
+
+    function saveUserStats() {
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(userStats)); } catch (_) {}
+    }
+
+    // Modern Subtle Audio Feedback
+    const sfx = {
+      enabled: true,
+      ctx: null,
+      init() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur = 0.05, vol = 0.04, type = 'sine') {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      },
+      clickOn() { this.tone(520, 0.045, 0.045, 'triangle'); },
+      clickOff() { this.tone(320, 0.04, 0.03, 'sine'); },
+      nav() { this.tone(420, 0.03, 0.025, 'sine'); },
+      ok() { this.tone(587, 0.09, 0.05, 'triangle'); setTimeout(() => this.tone(880, 0.14, 0.05, 'triangle'), 75); },
+      err() { this.tone(240, 0.12, 0.05, 'sawtooth'); }
+    };
+
+    // Exact UMFCV Grading Engine (Zero Rounding, Exact 2 Decimals)
+    function gradeQuestion(q, selSet) {
+      const correctSet = new Set(q.ans);
+      const marked = selSet.size;
+      let concordances = 0;
+      const optDetails = {};
+      for (const opt of ALL_OPTS) {
+        const isMarked = selSet.has(opt);
+        const isCorrect = correctSet.has(opt);
+        if (isMarked === isCorrect) concordances++;
+        optDetails[opt] = { isMarked, isCorrect, isConcordant: isMarked === isCorrect };
+      }
+
+      let points = 0, annulled = false, reason = '';
+      if (q.type === 'CS') {
+        if (concordances === 5) { points = 5; reason = '5/5 concordanțe · 1 × 5p'; }
+        else { points = 0; reason = `${concordances}/5 concordanțe → 0p (CS cere 5/5)`; }
+      } else {
+        if (marked === 0 || marked === 1 || marked === 5) {
+          points = 0; annulled = true;
+          reason = `Anulată (${marked} variante marcate) → 0p`;
+        } else {
+          points = concordances;
+          reason = `${concordances}/5 concordanțe · 0.2 × ${concordances} × 5p`;
+        }
+      }
+
+      return { points, concordances, marked, annulled, perfect: points === 5, partial: points > 0 && points < 5, optDetails, reason };
+    }
+
+    function computeTruncatedGrade(pointsObtained, maxPoints) {
+      if (maxPoints <= 0) return { formatted: '1.00', numeric: 1.0 };
+      const obt = BigInt(Math.round(pointsObtained * 100));
+      const max = BigInt(Math.round(maxPoints * 100));
+      const hundredths = 100n + (900n * obt) / max;
+      return {
+        formatted: `${hundredths / 100n}.${String(hundredths % 100n).padStart(2, '0')}`,
+        numeric: Number(hundredths) / 100
+      };
+    }
+
+    // Builder State
+    const builderState = {
+      activeDisc: 'bio',
+      selectedChapters: new Set(DB.chapters.map(c => c.id)),
+      chapterCaps: {}
+    };
+
+    function getFilteredPool(chIds, filterType) {
+      const set = new Set(chIds);
+      let pool = DB.questions.filter(q => set.has(q.chId));
+      if (filterType === 'unseen') pool = pool.filter(q => !userStats.qStats[q.id]);
+      else if (filterType === 'mistakes') pool = pool.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5);
+      return pool;
+    }
+
+    function renderChaptersGrid() {
+      const grid = document.getElementById('chaptersGrid');
+      const list = DB.chapters.filter(c => c.subj === builderState.activeDisc);
+      document.getElementById('tabBioBtn').className = `disc-pill ${builderState.activeDisc === 'bio' ? 'active-bio' : ''}`;
+      document.getElementById('tabChemBtn').className = `disc-pill ${builderState.activeDisc === 'chem' ? 'active-chem' : ''}`;
+
+      grid.innerHTML = list.map(ch => {
+        const checked = builderState.selectedChapters.has(ch.id);
+        const capVal = builderState.chapterCaps[ch.id] ?? '';
+        const chQs = DB.questions.filter(q => q.chId === ch.id);
+        let seen = 0, miss = 0;
+        for (const q of chQs) {
+          const st = userStats.qStats[q.id];
+          if (st) { seen++; if (st.lastPts < 5) miss++; }
+        }
+        return `
+          <div class="chap-item ${checked ? 'checked' : ''}">
+            <label class="chap-check-label">
+              <input type="checkbox" data-ch="${ch.id}" ${checked ? 'checked' : ''} />
+              <div>
+                <div class="chap-name">${ch.name}</div>
+                <div class="chap-meta">
+                  ${ch.total} grile (${ch.cs} CS* · ${ch.cm} CM)
+                  ${seen > 0 ? `· ${seen} făcute${miss > 0 ? ` · <span style="color:var(--err)">${miss} gr.</span>` : ''}` : ''}
+                </div>
+              </div>
+            </label>
+            <input type="number" min="1" max="${ch.total}" class="chap-cap-input"
+                   data-cap="${ch.id}" value="${capVal}" placeholder="Max"
+                   title="Limită maximă de grile din acest capitol (lasă gol pentru auto)" />
+          </div>
+        `;
+      }).join('');
+
+      updatePoolSummary();
+    }
+
+    function updatePoolSummary() {
+      const filterType = document.getElementById('selPoolFilter').value;
+      const pool = getFilteredPool([...builderState.selectedChapters], filterType);
+
+      const bioCS = pool.filter(q => q.subj === 'bio' && q.type === 'CS').length;
+      const bioCM = pool.filter(q => q.subj === 'bio' && q.type === 'CM').length;
+      const chemCS = pool.filter(q => q.subj === 'chem' && q.type === 'CS').length;
+      const chemCM = pool.filter(q => q.subj === 'chem' && q.type === 'CM').length;
+
+      const reqBioCS = Math.max(0, parseInt(document.getElementById('inpBioCS').value, 10) || 0);
+      const reqBioCM = Math.max(0, parseInt(document.getElementById('inpBioCM').value, 10) || 0);
+      const reqChemCS = Math.max(0, parseInt(document.getElementById('inpChemCS').value, 10) || 0);
+      const reqChemCM = Math.max(0, parseInt(document.getElementById('inpChemCM').value, 10) || 0);
+      const reqTotal = reqBioCS + reqBioCM + reqChemCS + reqChemCM;
+
+      document.getElementById('poolSummaryBox').innerHTML = `
+        <div>Disponibil în capitolele bifate:</div>
+        <div>• Biologie: <strong>${bioCS}</strong> CS* · <strong>${bioCM}</strong> CM (total ${bioCS + bioCM})</div>
+        <div>• Chimie: <strong>${chemCS}</strong> CS* · <strong>${chemCM}</strong> CM (total ${chemCS + chemCM})</div>
+        <div style="margin-top: 4px; border-top: 1px solid var(--border); padding-top: 4px;">
+          Solicitat pentru test: <strong>${reqTotal} grile</strong> (${reqTotal * 5} puncte maxim)
+        </div>
+      `;
+      document.getElementById('generateTestBtn').disabled = reqTotal === 0 || pool.length === 0;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function sampleQuestions(pool, count, filterType, chapterCaps, usedCountsByChap) {
+      if (count <= 0 || pool.length === 0) return [];
+      let orderedPool;
+      if (filterType === 'smart') {
+        const mistakes = shuffle(pool.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5));
+        const unseen = shuffle(pool.filter(q => !userStats.qStats[q.id]));
+        const rest = shuffle(pool.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts === 5));
+        orderedPool = [...mistakes, ...unseen, ...rest];
+      } else {
+        const byChap = new Map();
+        for (const q of shuffle(pool)) {
+          if (!byChap.has(q.chId)) byChap.set(q.chId, []);
+          byChap.get(q.chId).push(q);
+        }
+        const chapIds = shuffle([...byChap.keys()]);
+        orderedPool = [];
+        let progress = true;
+        while (progress) {
+          progress = false;
+          for (const cid of chapIds) {
+            const arr = byChap.get(cid);
+            if (arr.length > 0) { orderedPool.push(arr.pop()); progress = true; }
+          }
+        }
+      }
+
+      const picked = [];
+      for (const q of orderedPool) {
+        if (picked.length >= count) break;
+        const cap = parseInt(chapterCaps[q.chId], 10);
+        const already = usedCountsByChap[q.chId] || 0;
+        if (!isNaN(cap) && cap > 0 && already >= cap) continue;
+        picked.push(q);
+        usedCountsByChap[q.chId] = already + 1;
+      }
+      return picked;
+    }
+
+    // Active Test Solver
+    let activeTest = null;
+    let timerInterval = null;
+
+    function startNewTest(questions, config) {
+      if (!questions || questions.length === 0) {
+        alert('Nu există grile disponibile pentru criteriile selectate!');
+        return;
+      }
+
+      activeTest = {
+        questions, config, idx: 0, answers: {}, checkedInStudy: new Set(),
+        flagged: new Set(), submitted: false, elapsedSec: 0, paused: false
+      };
+
+      document.getElementById('noActiveTestMsg').style.display = 'none';
+      document.getElementById('activeTestContainer').style.display = 'block';
+      document.getElementById('resultsDashboard').style.display = 'none';
+      document.getElementById('finishTestBtn').style.display = 'inline-flex';
+      document.getElementById('activeModeBadge').textContent =
+        config.mode === 'study' ? '📖 Mod Antrenament' : '🎯 Simulare Examen';
+
+      switchView('solverView');
+      renderSolver();
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (activeTest && !activeTest.paused && !activeTest.submitted) {
+          activeTest.elapsedSec++;
+          document.getElementById('timerText').textContent = formatTime(activeTest.elapsedSec);
+        }
+      }, 1000);
+      document.getElementById('timerText').textContent = '00:00:00';
+      sfx.ok();
+    }
+
+    function getSelSet(qid) {
+      if (!activeTest.answers[qid]) activeTest.answers[qid] = new Set();
+      return activeTest.answers[qid];
+    }
+
+    function renderSolver() {
+      if (!activeTest) return;
+      const q = activeTest.questions[activeTest.idx];
+      const num = activeTest.idx + 1;
+      const sel = getSelSet(q.id);
+      const isCS = q.type === 'CS';
+      const isRevealed = activeTest.submitted || activeTest.checkedInStudy.has(q.id);
+      const grade = isRevealed ? gradeQuestion(q, sel) : null;
+
+      // Header
+      document.getElementById('stageQNum').innerHTML = `${isCS ? '<span style="color:var(--primary)">*</span> ' : ''}${num}.`;
+      const typeBadge = document.getElementById('stageTypeBadge');
+      typeBadge.className = `badge ${isCS ? 'badge-cs' : 'badge-cm'}`;
+      typeBadge.textContent = isCS ? '* Complement simplu (1 răspuns)' : 'Complement multiplu (2–4 răspunsuri)';
+
+      const subjBadge = document.getElementById('stageSubjBadge');
+      subjBadge.className = `badge ${q.subj === 'bio' ? 'badge-bio' : 'badge-chem'}`;
+      subjBadge.textContent = q.subj === 'bio' ? 'Biologie' : 'Chimie Organică';
+
+      const ch = CHAPTER_MAP.get(q.chId);
+      document.getElementById('stageChapName').textContent =
+        (activeTest.config.blindMode && !isRevealed) ? 'Capitol ascuns (Mod Orb)' : `${ch ? ch.name : ''} · #${q.num}`;
+
+      document.getElementById('flagQBtn').classList.toggle('active', activeTest.flagged.has(q.id));
+
+      // Digital Stem Text
+      document.getElementById('stageStemText').innerHTML = q.q;
+
+      // Chemical Compound Image ONLY if q.diag exists!
+      const compFrame = document.getElementById('compoundFrame');
+      const compImg = document.getElementById('compoundImg');
+      if (q.diag) {
+        compImg.src = q.diag;
+        compFrame.classList.add('visible');
+        compFrame.classList.toggle('opt-diag-mode', !!q.optDiag);
+      } else {
+        compFrame.classList.remove('visible', 'opt-diag-mode');
+        compImg.removeAttribute('src');
+      }
+
+      // Study/Review Banner
+      const fb = document.getElementById('studyFeedbackBanner');
+      if (grade) {
+        fb.style.display = 'flex';
+        fb.style.background = grade.perfect ? 'var(--ok-soft)' : grade.partial ? 'var(--warn-soft)' : 'var(--err-soft)';
+        fb.style.border = `1px solid ${grade.perfect ? 'var(--ok)' : grade.partial ? 'var(--warn)' : 'var(--err)'}`;
+        fb.innerHTML = `
+          <div><strong>${grade.points} / 5 puncte</strong> · ${grade.reason}</div>
+          <div style="font-family:var(--mono); font-weight:700;">Barem oficial: ${q.ans.map(x => x.toUpperCase()).join(', ')}</div>
+        `;
+      } else {
+        fb.style.display = 'none';
+      }
+
+      // Digital Clickable Options a-e
+      const stack = document.getElementById('optionsStack');
+      const isCompact = !!q.optDiag;
+      stack.className = `options-stack ${isCompact ? 'compact-ae' : ''}`;
+
+      stack.innerHTML = ALL_OPTS.map(opt => {
+        const isSel = sel.has(opt);
+        let cls = isSel ? 'selected' : '';
+        let statusTag = '';
+        if (grade) {
+          const d = grade.optDetails[opt];
+          if (d.isMarked && d.isCorrect) {
+            cls = 'rev-hit';
+            statusTag = '<span class="opt-status-tag" style="color:var(--ok);">✓ Corect</span>';
+          } else if (!d.isMarked && d.isCorrect) {
+            cls = 'rev-miss';
+            statusTag = '<span class="opt-status-tag" style="color:var(--warn);">Omis</span>';
+          } else if (d.isMarked && !d.isCorrect) {
+            cls = 'rev-wrong';
+            statusTag = '<span class="opt-status-tag" style="color:var(--err);">✗ Greșit</span>';
+          } else {
+            cls = '';
+          }
+        }
+
+        if (isCompact) {
+          return `<button type="button" class="opt-card ${cls}" data-opt="${opt}" ${isRevealed ? 'disabled' : ''}>
+            <span class="opt-letter-circle">${opt.toUpperCase()}</span>
+          </button>`;
+        }
+
+        const optHtml = q.ce ? CAUSE_EFFECT_LABELS[opt] : (q.o && q.o[opt] ? q.o[opt] : opt.toUpperCase());
+        return `
+          <button type="button" class="opt-card ${cls}" data-opt="${opt}" ${isRevealed ? 'disabled' : ''}>
+            <span class="opt-letter-circle">${opt}</span>
+            <span class="opt-card-text">${optHtml}</span>
+            ${statusTag}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('studyCheckBtn').style.display =
+        (activeTest.config.mode === 'study' && !isRevealed) ? 'inline-flex' : 'none';
+      document.getElementById('prevQBtn').disabled = activeTest.idx === 0;
+      document.getElementById('nextQBtn').textContent =
+        activeTest.idx === activeTest.questions.length - 1
+          ? (activeTest.submitted ? 'Final listă' : 'Finalizează Testul →')
+          : 'Următoarea →';
+
+      renderNavigatorDots();
+    }
+
+    function renderNavigatorDots() {
+      const grid = document.getElementById('qDotsGrid');
+      let answeredCount = 0;
+
+      grid.innerHTML = activeTest.questions.map((q, i) => {
+        const sel = getSelSet(q.id);
+        if (sel.size > 0) answeredCount++;
+
+        const isRev = activeTest.submitted || activeTest.checkedInStudy.has(q.id);
+        let cls = '';
+        if (i === activeTest.idx) cls += ' current';
+        if (activeTest.flagged.has(q.id)) cls += ' flagged';
+
+        if (isRev) {
+          const g = gradeQuestion(q, sel);
+          cls += g.perfect ? ' st-ok' : g.partial ? ' st-part' : ' st-err';
+        } else if (sel.size > 0) {
+          const warn = (q.type === 'CM' && (sel.size === 1 || sel.size === 5)) || (q.type === 'CS' && sel.size > 1);
+          cls += warn ? ' warn-sel' : ' answered';
+        }
+
+        return `<button type="button" class="q-dot ${cls}" data-jump="${i}">${q.type === 'CS' ? '*' : ''}${i + 1}</button>`;
+      }).join('');
+
+      document.getElementById('progressLabel').textContent = `Completate: ${answeredCount} / ${activeTest.questions.length}`;
+      document.getElementById('navCountRatio').textContent = `${answeredCount}/${activeTest.questions.length}`;
+    }
+
+    function toggleCurrentOption(opt) {
+      if (!activeTest) return;
+      const q = activeTest.questions[activeTest.idx];
+      if (activeTest.submitted || activeTest.checkedInStudy.has(q.id)) return;
+      const sel = getSelSet(q.id);
+      if (sel.has(opt)) { sel.delete(opt); sfx.clickOff(); }
+      else { sel.add(opt); sfx.clickOn(); }
+      renderSolver();
+    }
+
+    function checkCurrentInStudyMode() {
+      if (!activeTest || activeTest.config.mode !== 'study') return;
+      const q = activeTest.questions[activeTest.idx];
+      if (activeTest.checkedInStudy.has(q.id)) return;
+      activeTest.checkedInStudy.add(q.id);
+      const g = gradeQuestion(q, getSelSet(q.id));
+      if (g.perfect) sfx.ok(); else sfx.err();
+      renderSolver();
+    }
+
+    function finishActiveTest() {
+      if (!activeTest || activeTest.submitted) return;
+      const totalQ = activeTest.questions.length;
+      const unanswered = activeTest.questions.filter(q => getSelSet(q.id).size === 0).length;
+      if (unanswered > 0 && !confirm(`Mai ai ${unanswered} întrebări nemarcate (0 puncte). Finalizezi testul și calculezi nota oficială UMFCV?`)) return;
+
+      activeTest.submitted = true;
+      activeTest.paused = true;
+
+      let totalPts = 0, maxPts = totalQ * 5;
+      let bioPts = 0, bioMax = 0, chemPts = 0, chemMax = 0;
+      let perf = 0, part = 0, zero = 0, totalConc = 0;
+      const chapAgg = new Map();
+
+      for (const q of activeTest.questions) {
+        const g = gradeQuestion(q, getSelSet(q.id));
+        totalPts += g.points;
+        totalConc += g.concordances;
+        if (g.perfect) perf++; else if (g.partial) part++; else zero++;
+
+        if (q.subj === 'bio') { bioPts += g.points; bioMax += 5; }
+        else { chemPts += g.points; chemMax += 5; }
+
+        if (!chapAgg.has(q.chId)) {
+          const c = CHAPTER_MAP.get(q.chId);
+          chapAgg.set(q.chId, { subj: q.subj === 'bio' ? 'Biologie' : 'Chimie', name: c ? c.name : q.chId, n: 0, pts: 0, max: 0 });
+        }
+        const entry = chapAgg.get(q.chId);
+        entry.n++; entry.pts += g.points; entry.max += 5;
+
+        const prev = userStats.qStats[q.id] || { attempts: 0, perfect: 0, lastPts: 0 };
+        prev.attempts++;
+        if (g.perfect) prev.perfect++;
+        prev.lastPts = g.points;
+        userStats.qStats[q.id] = prev;
+      }
+
+      const finalGrade = computeTruncatedGrade(totalPts, maxPts);
+      userStats.tests.unshift({
+        date: new Date().toLocaleString('ro-RO'),
+        mode: activeTest.config.mode === 'study' ? 'Antrenament' : 'Simulare Examen',
+        totalQ, pts: totalPts, maxPts, grade: finalGrade.formatted, sec: activeTest.elapsedSec
+      });
+      if (userStats.tests.length > 60) userStats.tests.length = 60;
+      saveUserStats();
+
+      document.getElementById('resGradeBig').textContent = finalGrade.formatted;
+      document.getElementById('resFormulaLine').textContent = `1 + 9 × (${totalPts} / ${maxPts}) = ${finalGrade.formatted} (fără rotunjire)`;
+      document.getElementById('resPtsTotal').textContent = `${totalPts} / ${maxPts} p`;
+      document.getElementById('resBreakdown').textContent = `${perf} perfecte · ${part} parțiale · ${zero} cu 0p`;
+      document.getElementById('resBioPts').textContent = bioMax > 0 ? `${bioPts} / ${bioMax} p` : '—';
+      document.getElementById('resBioGrade').textContent = bioMax > 0 ? `Notă secțiune: ${computeTruncatedGrade(bioPts, bioMax).formatted}` : 'Neinclusă';
+      document.getElementById('resChemPts').textContent = chemMax > 0 ? `${chemPts} / ${chemMax} p` : '—';
+      document.getElementById('resChemGrade').textContent = chemMax > 0 ? `Notă secțiune: ${computeTruncatedGrade(chemPts, chemMax).formatted}` : 'Neinclusă';
+      document.getElementById('resTimeTaken').textContent = formatTime(activeTest.elapsedSec);
+      document.getElementById('resConcTotal').textContent = `Concordanțe: ${totalConc} / ${maxPts}`;
+
+      document.querySelector('#resChaptersTable tbody').innerHTML = [...chapAgg.values()].map(c => {
+        const pct = Math.round((c.pts / c.max) * 100);
+        return `<tr><td>${c.subj}</td><td>${c.name}</td><td>${c.n}</td><td><strong>${c.pts}</strong> / ${c.max} p</td><td>${pct}%</td></tr>`;
+      }).join('');
+
+      document.getElementById('resultsDashboard').style.display = 'block';
+      document.getElementById('finishTestBtn').style.display = 'none';
+      sfx.ok();
+      renderSolver();
+      renderHistoryView();
+      renderChaptersGrid();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Export PDF (Text-first + compound diagrams only where needed!)
+    function exportCurrentTestAsPdf() {
+      if (!activeTest) return;
+      const includeKey = confirm('Dorești să incluzi și Baremul Oficial la finalul PDF-ului printabil? (OK = Da, Cancel = Doar grilele)');
+      const pc = document.getElementById('printContainer');
+      const header = `
+        <div style="text-align:center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 16px;">
+          <h2>UMFCV Craiova 2026 — Test Generat (${activeTest.questions.length} grile · ${activeTest.questions.length * 5}p)</h2>
+          <p style="font-size: 12px;">Generat la ${new Date().toLocaleString('ro-RO')} · Întrebările cu * sunt Complement Simplu</p>
+        </div>
+      `;
+      const body = activeTest.questions.map((q, i) => `
+        <div class="print-q-block">
+          <div><strong>${q.type === 'CS' ? '* ' : ''}${i + 1}.</strong> ${q.q}</div>
+          ${q.diag ? `<img src="${q.diag}" />` : ''}
+          ${q.ce
+            ? `<div class="print-opts">a) A+A (cauză-efect) | b) A+A (fără) | c) A+F | d) F+A | e) F+F</div>`
+            : (!q.optDiag && q.o ? `<div class="print-opts">${ALL_OPTS.map(k => `<div>${k}) ${q.o[k]}</div>`).join('')}</div>` : '')
+          }
+        </div>
+      `).join('');
+
+      const keyHtml = includeKey ? `
+        <div style="page-break-before: always;">
+          <h3 style="margin-bottom: 10px;">Barem Oficial de Corectare</h3>
+          <div style="columns: 4; font-family: monospace; font-size: 12px; line-height: 1.8;">
+            ${activeTest.questions.map((q, i) => `<div><strong>${q.type === 'CS' ? '*' : ''}${i + 1}.</strong> ${q.ans.join(', ')}</div>`).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      pc.innerHTML = header + body + keyHtml;
+      setTimeout(() => window.print(), 200);
+    }
+
+    // Export Individual HTML (Text-first + compound diagrams only where needed!)
+    function exportCurrentTestAsHtml() {
+      if (!activeTest) return;
+      const exportedQs = activeTest.questions.map(q => ({
+        id: q.id, subj: q.subj, ch: CHAPTER_MAP.get(q.chId)?.name || '', num: q.num,
+        type: q.type, ans: q.ans, q: q.q, o: q.o, ce: q.ce || 0, diag: q.diag || null, optDiag: q.optDiag || 0
+      }));
+      const docHtml = `<!DOCTYPE html>
+<html lang="ro"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test UMFCV 2026 (${exportedQs.length} grile)</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#F4F6FA;color:#0F172A;max-width:880px;margin:0 auto;padding:22px 14px 80px;line-height:1.55;}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:18px 20px;margin-bottom:14px;}
+.stem{font-weight:600;font-size:16px;margin:6px 0 10px;}
+img{max-width:100%;max-height:320px;display:block;margin:10px auto;border:1px solid #E2E8F0;border-radius:8px;padding:6px;background:#fff;}
+.opts{display:flex;flex-direction:column;gap:7px;}
+.opts.compact{flex-direction:row;flex-wrap:wrap;}
+.opt{text-align:left;padding:10px 14px;border:1.5px solid #CBD5E1;border-radius:10px;background:#F8FAFC;cursor:pointer;font-size:14.5px;}
+.opt.sel{background:rgba(79,70,229,.12);border-color:#4F46E5;font-weight:600;}
+.opt.ok{background:rgba(16,185,129,.14);border-color:#10B981;}
+.opt.err{background:rgba(239,68,68,.12);border-color:#EF4444;}
+.opt.miss{background:rgba(245,158,11,.14);border-color:#F59E0B;border-style:dashed;}
+.cta{background:#4F46E5;color:#fff;border:none;padding:14px 24px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;width:100%;}
+</style></head><body>
+<h1>Test Exportat UMFCV 2026 (${exportedQs.length} grile · ${exportedQs.length * 5}p)</h1>
+<p style="color:#475569;font-size:14px;">Întrebările cu <strong>*</strong> sunt Complement Simplu. Test 100% autonom (inclusiv toate structurile chimice 2D).</p>
+<div id="res" class="card" style="display:none;text-align:center;"></div>
+<div id="list"></div>
+<button class="cta" id="finBtn">Finalizează &amp; Calculează Nota Oficială</button>
+<script>
+const QS = ${JSON.stringify(exportedQs).replace(/<\//g, '<\\/')};
+const CE = ${JSON.stringify(CAUSE_EFFECT_LABELS)};
+const SEL = {}; let DONE = false;
+function grade(q, s){
+  const c = new Set(q.ans); let conc = 0;
+  ['a','b','c','d','e'].forEach(o=>{ if(s.has(o)===c.has(o)) conc++; });
+  if(q.type==='CS') return {pts: conc===5?5:0, conc};
+  if(s.size===0||s.size===1||s.size===5) return {pts:0, conc};
+  return {pts:conc, conc};
+}
+function nota(obt, max){ const h = 100n + (900n*BigInt(obt*100))/BigInt(max*100); return (h/100n)+'.'+String(h%100n).padStart(2,'0'); }
+function render(){
+  document.getElementById('list').innerHTML = QS.map((q,i)=>{
+    const s = SEL[q.id] || (SEL[q.id]=new Set());
+    const g = DONE ? grade(q,s) : null;
+    return '<div class="card"><div style="font-size:12px;color:#64748B;">'+q.ch+(g?(' · <b>'+g.pts+'/5p</b> (Barem: '+q.ans.join(', ').toUpperCase()+')'):'')+'</div>'+
+      '<div class="stem">'+(q.type==='CS'?'* ':'')+(i+1)+'. '+q.q+'</div>'+
+      (q.diag?'<img src="'+q.diag+'" />':'')+
+      '<div class="opts '+(q.optDiag?'compact':'')+'">'+['a','b','c','d','e'].map(o=>{
+        let cl = s.has(o)?'sel':'';
+        if(DONE){ const ic=q.ans.includes(o), im=s.has(o); cl = im&&ic?'ok':!im&&ic?'miss':im&&!ic?'err':''; }
+        const txt = q.optDiag ? o.toUpperCase() : (o+') '+(q.ce ? CE[o] : (q.o && q.o[o] ? q.o[o] : '')));
+        return '<button class="opt '+cl+'" onclick="tog(\\''+q.id+'\\',\\''+o+'\\')">'+txt+'</button>';
+      }).join('')+'</div></div>';
+  }).join('');
+}
+window.tog = function(id,o){ if(DONE) return; const s=SEL[id]; if(s.has(o)) s.delete(o); else s.add(o); render(); };
+document.getElementById('finBtn').onclick = function(){
+  DONE = true; let pts=0; QS.forEach(q=>{ pts += grade(q, SEL[q.id]||new Set()).pts; });
+  const max = QS.length*5;
+  const r = document.getElementById('res'); r.style.display='block';
+  r.innerHTML = '<h2>Nota Finală (fără rotunjire): '+nota(pts,max)+'</h2><p>Punctaj: '+pts+' / '+max+' p</p>';
+  this.style.display='none'; render(); window.scrollTo(0,0);
+};
+render();
+<\/script></body></html>`;
+
+      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Test_UMFCV_2026_${exportedQs.length}grile.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // History View
+    function renderHistoryView() {
+      const tests = userStats.tests;
+      document.getElementById('histTotalTests').textContent = tests.length;
+      document.getElementById('histAvgGrade').textContent = tests.length > 0
+        ? (tests.reduce((s, t) => s + parseFloat(t.grade), 0) / tests.length).toFixed(2)
+        : '—';
+
+      const seenEntries = Object.values(userStats.qStats);
+      const mistakesCount = seenEntries.filter(x => x.lastPts < 5).length;
+      document.getElementById('histUniqueSeen').textContent = `${seenEntries.length} / ${DB.questions.length}`;
+      document.getElementById('histMistakesCount').textContent = mistakesCount;
+      document.getElementById('mistakesPresetSub').textContent =
+        mistakesCount > 0 ? `${mistakesCount} grile disponibile de recapitulat` : 'Încă nu ai grile greșite salvate';
+
+      const tbody = document.getElementById('historyTableBody');
+      tbody.innerHTML = tests.length === 0
+        ? '<tr><td colspan="6" style="text-align:center;color:var(--text-2);padding:1.5rem;">Nu ai finalizat niciun test încă.</td></tr>'
+        : tests.map(t => `
+          <tr>
+            <td>${t.date}</td><td>${t.mode}</td><td>${t.totalQ}</td>
+            <td>${t.pts} / ${t.maxPts} p</td>
+            <td><strong style="font-family:var(--mono);color:var(--primary);">${t.grade}</strong></td>
+            <td style="font-family:var(--mono);">${formatTime(t.sec)}</td>
+          </tr>
+        `).join('');
+
+      document.getElementById('chapterStatsTableBody').innerHTML = DB.chapters.map(ch => {
+        const qs = DB.questions.filter(q => q.chId === ch.id);
+        let seen = 0, perf = 0, miss = 0;
+        for (const q of qs) {
+          const st = userStats.qStats[q.id];
+          if (st) { seen++; if (st.lastPts === 5) perf++; else miss++; }
+        }
+        const acc = seen > 0 ? `${Math.round((perf / seen) * 100)}%` : '—';
+        return `
+          <tr>
+            <td>${ch.subj === 'bio' ? 'Biologie' : 'Chimie'}</td>
+            <td>${ch.name}</td>
+            <td>${seen} / ${ch.total}</td>
+            <td style="color:${miss > 0 ? 'var(--err)' : 'var(--text-2)'};font-weight:${miss > 0 ? 700 : 400};">${miss}</td>
+            <td style="font-family:var(--mono);">${acc}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Navigation & Events
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === viewId));
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === viewId));
+      if (viewId === 'historyView') renderHistoryView();
+    }
+
+    function formatTime(sec) {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => { sfx.nav(); switchView(btn.dataset.view); });
+    });
+
+    document.getElementById('tabBioBtn').addEventListener('click', () => { builderState.activeDisc = 'bio'; renderChaptersGrid(); });
+    document.getElementById('tabChemBtn').addEventListener('click', () => { builderState.activeDisc = 'chem'; renderChaptersGrid(); });
+
+    document.getElementById('selectAllCurDiscBtn').addEventListener('click', () => {
+      DB.chapters.filter(c => c.subj === builderState.activeDisc).forEach(c => builderState.selectedChapters.add(c.id));
+      renderChaptersGrid();
+    });
+
+    document.getElementById('clearAllCurDiscBtn').addEventListener('click', () => {
+      DB.chapters.filter(c => c.subj === builderState.activeDisc).forEach(c => builderState.selectedChapters.delete(c.id));
+      renderChaptersGrid();
+    });
+
+    document.getElementById('chaptersGrid').addEventListener('change', (e) => {
+      if (e.target.matches('[data-ch]')) {
+        const id = e.target.dataset.ch;
+        if (e.target.checked) builderState.selectedChapters.add(id);
+        else builderState.selectedChapters.delete(id);
+        e.target.closest('.chap-item').classList.toggle('checked', e.target.checked);
+        updatePoolSummary();
+      }
+    });
+
+    document.getElementById('chaptersGrid').addEventListener('input', (e) => {
+      if (e.target.matches('[data-cap]')) builderState.chapterCaps[e.target.dataset.cap] = e.target.value;
+    });
+
+    ['inpBioCS', 'inpBioCM', 'inpChemCS', 'inpChemCM', 'selPoolFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updatePoolSummary);
+      document.getElementById(id).addEventListener('change', updatePoolSummary);
+    });
+
+    document.getElementById('presetOfficialBtn').addEventListener('click', () => {
+      DB.chapters.forEach(c => builderState.selectedChapters.add(c.id));
+      document.getElementById('inpBioCS').value = 14;
+      document.getElementById('inpBioCM').value = 66;
+      document.getElementById('inpChemCS').value = 4;
+      document.getElementById('inpChemCM').value = 16;
+      document.getElementById('selOrder').value = 'official';
+      document.getElementById('selMode').value = 'exam';
+      document.getElementById('selPoolFilter').value = 'all';
+      renderChaptersGrid();
+      sfx.nav();
+    });
+
+    document.getElementById('presetQuick25Btn').addEventListener('click', () => {
+      document.getElementById('inpBioCS').value = 4;
+      document.getElementById('inpBioCM').value = 16;
+      document.getElementById('inpChemCS').value = 1;
+      document.getElementById('inpChemCM').value = 4;
+      updatePoolSummary();
+      sfx.nav();
+    });
+
+    document.getElementById('presetBioOnlyBtn').addEventListener('click', () => {
+      document.getElementById('inpBioCS').value = 10;
+      document.getElementById('inpBioCM').value = 40;
+      document.getElementById('inpChemCS').value = 0;
+      document.getElementById('inpChemCM').value = 0;
+      updatePoolSummary();
+      sfx.nav();
+    });
+
+    document.getElementById('presetMistakesBtn').addEventListener('click', () => {
+      const mistakes = DB.questions.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5);
+      if (mistakes.length === 0) { alert('Nu ai încă grile greșite salvate!'); return; }
+      const bioCS = shuffle(mistakes.filter(q => q.subj === 'bio' && q.type === 'CS'));
+      const bioCM = shuffle(mistakes.filter(q => q.subj === 'bio' && q.type === 'CM'));
+      const chemCS = shuffle(mistakes.filter(q => q.subj === 'chem' && q.type === 'CS'));
+      const chemCM = shuffle(mistakes.filter(q => q.subj === 'chem' && q.type === 'CM'));
+      startNewTest([...bioCS, ...bioCM, ...chemCS, ...chemCM], { mode: 'study', order: 'official', blindMode: false });
+    });
+
+    document.getElementById('generateTestBtn').addEventListener('click', () => {
+      const filterType = document.getElementById('selPoolFilter').value;
+      const orderMode = document.getElementById('selOrder').value;
+      const mode = document.getElementById('selMode').value;
+      const blindMode = document.getElementById('chkBlindMode').checked;
+
+      const reqBioCS = Math.max(0, parseInt(document.getElementById('inpBioCS').value, 10) || 0);
+      const reqBioCM = Math.max(0, parseInt(document.getElementById('inpBioCM').value, 10) || 0);
+      const reqChemCS = Math.max(0, parseInt(document.getElementById('inpChemCS').value, 10) || 0);
+      const reqChemCM = Math.max(0, parseInt(document.getElementById('inpChemCM').value, 10) || 0);
+
+      const pool = getFilteredPool([...builderState.selectedChapters], filterType);
+      const usedByChap = {};
+
+      const bioCS = sampleQuestions(pool.filter(q => q.subj === 'bio' && q.type === 'CS'), reqBioCS, filterType, builderState.chapterCaps, usedByChap);
+      const bioCM = sampleQuestions(pool.filter(q => q.subj === 'bio' && q.type === 'CM'), reqBioCM, filterType, builderState.chapterCaps, usedByChap);
+      const chemCS = sampleQuestions(pool.filter(q => q.subj === 'chem' && q.type === 'CS'), reqChemCS, filterType, builderState.chapterCaps, usedByChap);
+      const chemCM = sampleQuestions(pool.filter(q => q.subj === 'chem' && q.type === 'CM'), reqChemCM, filterType, builderState.chapterCaps, usedByChap);
+
+      let finalList;
+      if (orderMode === 'official') finalList = [...shuffle(bioCS), ...shuffle(bioCM), ...shuffle(chemCS), ...shuffle(chemCM)];
+      else if (orderMode === 'discipline') finalList = [...shuffle([...bioCS, ...bioCM]), ...shuffle([...chemCS, ...chemCM])];
+      else finalList = shuffle([...bioCS, ...bioCM, ...chemCS, ...chemCM]);
+
+      startNewTest(finalList, { mode, order: orderMode, blindMode });
+    });
+
+    document.getElementById('optionsStack').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-opt]');
+      if (btn) toggleCurrentOption(btn.dataset.opt);
+    });
+
+    document.getElementById('qDotsGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-jump]');
+      if (!btn || !activeTest) return;
+      activeTest.idx = Number(btn.dataset.jump);
+      sfx.nav();
+      renderSolver();
+    });
+
+    document.getElementById('prevQBtn').addEventListener('click', () => {
+      if (activeTest && activeTest.idx > 0) { activeTest.idx--; sfx.nav(); renderSolver(); }
+    });
+
+    document.getElementById('nextQBtn').addEventListener('click', () => {
+      if (!activeTest) return;
+      if (activeTest.idx < activeTest.questions.length - 1) { activeTest.idx++; sfx.nav(); renderSolver(); }
+      else if (!activeTest.submitted) finishActiveTest();
+    });
+
+    document.getElementById('studyCheckBtn').addEventListener('click', checkCurrentInStudyMode);
+    document.getElementById('finishTestBtn').addEventListener('click', finishActiveTest);
+
+    document.getElementById('flagQBtn').addEventListener('click', () => {
+      if (!activeTest) return;
+      const qid = activeTest.questions[activeTest.idx].id;
+      if (activeTest.flagged.has(qid)) activeTest.flagged.delete(qid);
+      else activeTest.flagged.add(qid);
+      sfx.nav();
+      renderSolver();
+    });
+
+    document.getElementById('jumpNextUnansweredBtn').addEventListener('click', () => {
+      if (!activeTest) return;
+      const len = activeTest.questions.length;
+      for (let step = 1; step <= len; step++) {
+        const i = (activeTest.idx + step) % len;
+        if (getSelSet(activeTest.questions[i].id).size === 0) {
+          activeTest.idx = i; sfx.nav(); renderSolver(); return;
+        }
+      }
+      alert('Toate întrebările au cel puțin o variantă marcată!');
+    });
+
+    document.getElementById('timerBtn').addEventListener('click', () => {
+      if (!activeTest || activeTest.submitted) return;
+      activeTest.paused = !activeTest.paused;
+    });
+
+    document.getElementById('exportPdfBtn').addEventListener('click', exportCurrentTestAsPdf);
+    document.getElementById('exportPdfFromResultBtn').addEventListener('click', exportCurrentTestAsPdf);
+    document.getElementById('exportHtmlBtn').addEventListener('click', exportCurrentTestAsHtml);
+
+    document.getElementById('retryMistakesFromResultBtn').addEventListener('click', () => {
+      if (!activeTest) return;
+      const missed = activeTest.questions.filter(q => gradeQuestion(q, getSelSet(q.id)).points < 5);
+      if (missed.length === 0) { alert('Felicitări! Ai avut 5/5 puncte la toate grilele!'); return; }
+      startNewTest(missed, { mode: 'study', order: activeTest.config.order, blindMode: false });
+    });
+
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      if (!confirm('Sigur dorești să ștergi tot istoricul testelor și evidența grilelor greșite?')) return;
+      userStats = { tests: [], qStats: {} };
+      saveUserStats();
+      renderHistoryView();
+      renderChaptersGrid();
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+      sfx.enabled = !sfx.enabled;
+      e.currentTarget.classList.toggle('active', sfx.enabled);
+      e.currentTarget.textContent = sfx.enabled ? '🔊 Sunet' : '🔇 Mut';
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', (e) => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      e.currentTarget.textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('solverView').classList.contains('active') || !activeTest) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      const k = e.key.toLowerCase();
+      if (['a', 'b', 'c', 'd', 'e'].includes(k)) { e.preventDefault(); toggleCurrentOption(k); }
+      else if (e.key === 'ArrowRight' && activeTest.idx < activeTest.questions.length - 1) { activeTest.idx++; sfx.nav(); renderSolver(); }
+      else if (e.key === 'ArrowLeft' && activeTest.idx > 0) { activeTest.idx--; sfx.nav(); renderSolver(); }
+      else if (k === 'f') document.getElementById('flagQBtn').click();
+      else if (e.key === 'Enter' && activeTest.config.mode === 'study') checkCurrentInStudyMode();
+    });
+
+    document.getElementById('dbLoadedSubtitle').textContent =
+      `${DB.questions.length.toLocaleString('ro-RO')} grile · ${DB.chapters.length} capitole · Text Digital + Compuși Chimie`;
+    renderChaptersGrid();
+    renderHistoryView();
+  </script>
+</body>
+</html>
