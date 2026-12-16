@@ -7,16 +7,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Grile UMFCV" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234F46E5'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='22'%3EUMF%3C/text%3E%3C/svg%3E" />
-  <title>UMFCV 2026 — Platformă Generator de Teste (Biologie &amp; Chimie)</title>
+  <title>UMFCV 2026 — Platformă Completă Grile, Cap-Coadă &amp; Manual Barron's</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #F4F6FA;
+      --bg: #F3F5FA;
       --surface: #FFFFFF;
       --surface-2: #F8FAFC;
-      --surface-3: #EEF2F7;
+      --surface-3: #EDF1F7;
       --text: #0F172A;
       --text-2: #475569;
       --text-3: #94A3B8;
@@ -36,9 +36,12 @@
       --warn-soft: rgba(245, 158, 11, 0.14);
       --err: #EF4444;
       --err-soft: rgba(239, 68, 68, 0.12);
+      --hl-bg: #FEF08A;
+      --hl-text: #1E293B;
       --radius: 14px;
       --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px -10px rgba(15, 23, 42, 0.08);
       --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --serif: 'Newsreader', Georgia, serif;
       --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
       --img-filter: none;
     }
@@ -57,6 +60,8 @@
       --primary-hover: #818CF8;
       --primary-soft: rgba(99, 102, 241, 0.16);
       --primary-border: rgba(99, 102, 241, 0.42);
+      --hl-bg: rgba(250, 204, 21, 0.30);
+      --hl-text: #FEF9C3;
       --shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
       --img-filter: invert(0.92) hue-rotate(180deg) contrast(1.06);
     }
@@ -70,645 +75,284 @@
       min-height: 100vh;
       transition: background-color 0.25s, color 0.25s;
     }
-
-    button, input, select { font-family: inherit; color: inherit; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
     button { cursor: pointer; border: none; background: none; }
 
-    /* Top App Navigation */
+    /* Navbar */
     .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: color-mix(in srgb, var(--surface) 88%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 120;
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
-
     .navbar-inner {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 0.7rem 1.4rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
+      max-width: 1400px; margin: 0 auto; padding: 0.65rem 1.25rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;
     }
-
-    .logo-group { display: flex; align-items: center; gap: 0.7rem; }
-
+    .logo-group { display: flex; align-items: center; gap: 0.65rem; }
     .logo-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: linear-gradient(135deg, #4F46E5, #7C3AED);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.9rem;
-      letter-spacing: -0.02em;
-      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.88rem; box-shadow: 0 4px 12px rgba(79,70,229,0.32);
     }
-
-    .logo-text { font-weight: 700; font-size: 1rem; letter-spacing: -0.02em; }
-    .logo-sub { font-size: 0.72rem; color: var(--text-2); display: block; margin-top: -2px; }
+    .logo-text { font-weight: 800; font-size: 0.96rem; letter-spacing: -0.02em; }
+    .logo-sub { font-size: 0.7rem; color: var(--text-2); display: block; margin-top: -2px; }
 
     .nav-tabs {
-      display: inline-flex;
-      background: var(--surface-3);
-      padding: 4px;
-      border-radius: 10px;
-      gap: 4px;
+      display: inline-flex; background: var(--surface-3); padding: 4px; border-radius: 11px; gap: 3px;
+      overflow-x: auto; max-width: 100%;
     }
-
     .nav-tab {
-      padding: 0.42rem 0.9rem;
-      border-radius: 7px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-2);
-      transition: all 0.18s;
+      padding: 0.42rem 0.78rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+      color: var(--text-2); white-space: nowrap; transition: all 0.16s;
     }
+    .nav-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
 
-    .nav-tab.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-    }
-
-    .nav-right { display: flex; align-items: center; gap: 0.5rem; }
-
+    .nav-right { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
     .icon-btn {
-      padding: 0.45rem 0.75rem;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--text-2);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      transition: all 0.16s;
+      padding: 0.42rem 0.72rem; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.78rem; font-weight: 600; color: var(--text-2);
+      display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.15s;
     }
-
     .icon-btn:hover { border-color: var(--border-strong); color: var(--text); }
     .icon-btn.active { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
+    .icon-btn.cloud-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
 
-    .main-wrap {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 1.5rem 1.4rem 4rem;
-    }
-
+    /* Main Layout */
+    .main-wrap { max-width: 1400px; margin: 0 auto; padding: 1.35rem 1.25rem 4rem; }
     .view-section { display: none; }
-    .view-section.active { display: block; animation: fadeIn 0.22s ease-out; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* =========================================================================
-       VIEW 1: TEST GENERATOR / BUILDER
-       ========================================================================= */
-    .builder-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 390px;
-      gap: 1.5rem;
-      align-items: start;
-    }
-
-    @media (max-width: 1020px) { .builder-layout { grid-template-columns: 1fr; } }
+    .view-section.active { display: block; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 1.35rem 1.45rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem 1.4rem;
     }
-
     .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
+      font-size: 1.02rem; font-weight: 700; margin-bottom: 0.25rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;
     }
+    .card-sub { font-size: 0.81rem; color: var(--text-2); margin-bottom: 1rem; }
 
-    .card-sub { font-size: 0.82rem; color: var(--text-2); margin-bottom: 1.1rem; }
-
+    /* Presets & Modes Strip */
     .presets-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 0.75rem;
-      margin-bottom: 1.35rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.7rem; margin-bottom: 1.25rem;
     }
-
     .preset-btn {
-      text-align: left;
-      padding: 0.9rem 1rem;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      box-shadow: var(--shadow);
-      transition: all 0.18s;
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
+      text-align: left; padding: 0.85rem 0.95rem; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow);
+      transition: all 0.16s; display: flex; flex-direction: column; gap: 0.2rem;
     }
-
     .preset-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
-    .preset-btn strong { font-size: 0.88rem; color: var(--text); }
-    .preset-btn span { font-size: 0.75rem; color: var(--text-2); }
+    .preset-btn strong { font-size: 0.85rem; color: var(--text); }
+    .preset-btn span { font-size: 0.73rem; color: var(--text-2); }
 
-    .disc-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.9rem;
-      flex-wrap: wrap;
-    }
+    /* Builder Layout */
+    .builder-layout { display: grid; grid-template-columns: minmax(0, 1fr) 395px; gap: 1.35rem; align-items: start; }
+    @media (max-width: 1040px) { .builder-layout { grid-template-columns: 1fr; } }
 
+    .disc-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; margin-bottom: 0.85rem; flex-wrap: wrap; }
     .disc-pills { display: inline-flex; gap: 0.4rem; }
-
     .disc-pill {
-      padding: 0.42rem 0.85rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text-2);
+      padding: 0.4rem 0.82rem; border-radius: 999px; font-size: 0.79rem; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
     }
-
     .disc-pill.active-bio { background: var(--bio-soft); border-color: var(--bio); color: var(--bio); }
     .disc-pill.active-chem { background: var(--chem-soft); border-color: var(--chem); color: var(--chem); }
 
     .chapters-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
-      gap: 0.55rem;
-      max-height: 620px;
-      overflow-y: auto;
-      padding-right: 4px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(285px, 100%), 1fr));
+      gap: 0.55rem; max-height: 560px; overflow-y: auto; padding-right: 4px;
     }
-
-    @media (max-width: 640px) {
-      .navbar-inner { padding: 0.6rem 0.85rem; }
-      .main-wrap { padding: 1rem 0.85rem 3.5rem; }
-      .card, .q-stage-card { padding: 1.05rem 1rem; }
-      .q-stem-text { font-size: 1rem; }
-      .opt-card { padding: 0.78rem 0.8rem; gap: 0.65rem; }
-      .opt-card-text { font-size: 0.92rem; }
-      .nav-tabs { width: 100%; justify-content: space-between; }
-      .nav-tab { flex: 1; text-align: center; padding: 0.42rem 0.4rem; font-size: 0.76rem; }
-    }
-
     .chap-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.65rem;
-      padding: 0.65rem 0.8rem;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      transition: all 0.15s;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      padding: 0.62rem 0.75rem; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); transition: all 0.15s;
     }
-
     .chap-item.checked { background: var(--primary-soft); border-color: var(--primary-border); }
-
-    .chap-check-label {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.55rem;
-      cursor: pointer;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .chap-check-label input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--primary);
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
-
-    .chap-name { font-size: 0.83rem; font-weight: 600; line-height: 1.3; color: var(--text); }
-    .chap-meta { font-family: var(--mono); font-size: 0.69rem; color: var(--text-2); margin-top: 2px; }
-
+    .chap-check-label { display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; flex: 1; min-width: 0; }
+    .chap-check-label input { width: 16px; height: 16px; accent-color: var(--primary); margin-top: 2px; flex-shrink: 0; }
+    .chap-name { font-size: 0.82rem; font-weight: 600; line-height: 1.3; }
+    .chap-meta { font-family: var(--mono); font-size: 0.68rem; color: var(--text-2); margin-top: 2px; }
     .chap-cap-input {
-      width: 58px;
-      padding: 0.28rem 0.35rem;
-      border-radius: 7px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      text-align: center;
+      width: 54px; padding: 0.25rem 0.3rem; border-radius: 7px; border: 1px solid var(--border-strong);
+      background: var(--surface); font-family: var(--mono); font-size: 0.73rem; text-align: center;
     }
 
-    .chap-cap-input::placeholder { color: var(--text-3); font-size: 0.68rem; }
-
-    .config-panel { position: sticky; top: 4.5rem; display: flex; flex-direction: column; gap: 1rem; }
-    .form-group { margin-bottom: 0.9rem; }
-
-    .form-label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--text-2);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 0.38rem;
-    }
-
-    .num-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-    .input-box { display: flex; flex-direction: column; gap: 0.22rem; }
-    .input-box span { font-size: 0.73rem; color: var(--text-2); }
-
+    /* Keyword Search Box in Builder */
+    .search-bar-row { display: flex; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); flex-wrap: wrap; }
     .styled-input, .styled-select {
-      width: 100%;
-      padding: 0.52rem 0.7rem;
-      border-radius: 9px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      font-size: 0.85rem;
-      font-weight: 600;
-      outline: none;
+      width: 100%; padding: 0.5rem 0.72rem; border-radius: 9px;
+      border: 1px solid var(--border-strong); background: var(--surface-2);
+      font-size: 0.84rem; font-weight: 500; outline: none;
     }
-
-    .styled-input:focus, .styled-select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-soft);
-    }
-
-    .checkbox-opt {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.82rem;
-      color: var(--text-2);
-      cursor: pointer;
-      margin-top: 0.45rem;
-    }
-
+    .styled-input:focus, .styled-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+    .form-group { margin-bottom: 0.85rem; }
+    .form-label { display: block; font-size: 0.73rem; font-weight: 700; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.32rem; }
+    .num-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    .input-box { display: flex; flex-direction: column; gap: 0.2rem; }
+    .input-box span { font-size: 0.72rem; color: var(--text-2); }
+    .checkbox-opt { display: flex; align-items: center; gap: 0.45rem; font-size: 0.81rem; color: var(--text-2); cursor: pointer; margin-top: 0.4rem; }
     .checkbox-opt input { accent-color: var(--primary); width: 15px; height: 15px; }
 
     .primary-cta {
-      width: 100%;
-      padding: 0.85rem 1.2rem;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--primary), #6366F1);
-      color: #fff;
-      font-size: 0.92rem;
-      font-weight: 700;
-      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.34);
+      width: 100%; padding: 0.82rem 1.15rem; border-radius: 11px;
+      background: linear-gradient(135deg, var(--primary), #6366F1); color: #fff;
+      font-size: 0.9rem; font-weight: 700; box-shadow: 0 6px 18px rgba(79,70,229,0.32);
       transition: transform 0.14s, filter 0.15s;
     }
-
     .primary-cta:hover { transform: translateY(-1px); filter: brightness(1.06); }
     .primary-cta:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-    .pool-summary-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.75rem 0.9rem;
-      font-size: 0.78rem;
-      color: var(--text-2);
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
+    .btn-sec {
+      padding: 0.5rem 0.92rem; border-radius: 9px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); font-size: 0.82rem; font-weight: 600; transition: all 0.15s;
     }
+    .btn-sec:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    .btn-sec:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-prim {
+      padding: 0.5rem 1.05rem; border-radius: 9px; background: var(--primary); color: #fff;
+      font-size: 0.82rem; font-weight: 600; transition: background 0.15s;
+    }
+    .btn-prim:hover { background: var(--primary-hover); }
 
+    .pool-summary-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.72rem 0.88rem; font-size: 0.77rem; color: var(--text-2); display: flex; flex-direction: column; gap: 0.22rem;
+    }
     .pool-summary-box strong { color: var(--text); font-family: var(--mono); }
 
     /* =========================================================================
-       VIEW 2: ACTIVE TEST SOLVER (TEXT-FIRST + COMPOUND DIAGRAM ONLY)
+       VIEW 2: CAP-COADĂ (CHAPTER MASTERY HUB)
        ========================================================================= */
-    .solver-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 310px;
-      gap: 1.4rem;
-      align-items: start;
+    .mastery-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+      gap: 0.9rem; margin-top: 1rem;
     }
+    .mastery-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 1.05rem 1.15rem; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 0.65rem;
+      transition: border-color 0.16s, transform 0.16s;
+    }
+    .mastery-card:hover { border-color: var(--primary-border); transform: translateY(-2px); }
+    .progress-bar-bg { height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+    .progress-bar-fg { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--ok)); transition: width 0.35s; }
+    .mastery-actions { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: auto; }
 
-    @media (max-width: 1000px) { .solver-layout { grid-template-columns: 1fr; } }
+    /* =========================================================================
+       VIEW 3: SOLVER (FOCUS + LIST + BARRON'S LOOKUP + STRIKETHROUGH + NOTES)
+       ========================================================================= */
+    .solver-layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 1.35rem; align-items: start; }
+    @media (max-width: 1020px) { .solver-layout { grid-template-columns: 1fr; } }
 
     .solver-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.8rem;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-      padding: 0.8rem 1.1rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap;
+      margin-bottom: 1rem; padding: 0.75rem 1.05rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
     }
-
     .timer-badge {
-      font-family: var(--mono);
-      font-size: 0.88rem;
-      font-weight: 700;
-      padding: 0.35rem 0.75rem;
-      border-radius: 8px;
-      background: var(--surface-3);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
+      font-family: var(--mono); font-size: 0.85rem; font-weight: 700;
+      padding: 0.32rem 0.7rem; border-radius: 8px; background: var(--surface-3);
+      display: inline-flex; align-items: center; gap: 0.4rem;
     }
+    .timer-badge.urgent { background: var(--err-soft); color: var(--err); animation: pulseWarn 1.2s infinite; }
+    @keyframes pulseWarn { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
 
     .q-stage-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 1.55rem 1.75rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 1.45rem 1.65rem; margin-bottom: 1rem;
     }
-
     .q-stage-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      padding-bottom: 0.95rem;
-      margin-bottom: 1.15rem;
-      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; flex-wrap: wrap;
+      padding-bottom: 0.85rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border);
     }
-
-    .q-num-pill {
-      font-family: var(--mono);
-      font-size: 1.12rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
+    .q-num-pill { font-family: var(--mono); font-size: 1.1rem; font-weight: 800; display: inline-flex; align-items: center; gap: 0.3rem; }
     .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.22rem 0.62rem;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
+      font-size: 0.71rem; font-weight: 700; padding: 0.2rem 0.58rem; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 0.25rem;
     }
-
     .badge-cs { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
     .badge-cm { background: var(--surface-3); color: var(--text-2); border: 1px solid var(--border-strong); }
     .badge-bio { background: var(--bio-soft); color: var(--bio); }
     .badge-chem { background: var(--chem-soft); color: var(--chem); }
+    .badge-streak { background: linear-gradient(135deg, #F59E0B, #EF4444); color: #fff; }
 
-    /* Clean Digital Question Stem */
-    .q-stem-text {
-      font-size: 1.1rem;
-      font-weight: 600;
-      line-height: 1.62;
-      color: var(--text);
-      margin-bottom: 1.15rem;
-    }
-
+    .q-stem-text { font-size: 1.07rem; font-weight: 600; line-height: 1.6; color: var(--text); margin-bottom: 1.05rem; }
     .q-stem-text sub, .opt-card-text sub { font-size: 0.75em; line-height: 0; vertical-align: sub; }
     .q-stem-text sup, .opt-card-text sup { font-size: 0.75em; line-height: 0; vertical-align: super; }
 
-    /* Chemical Compound Diagram Card (ONLY shown on Chemistry questions with 2D structures!) */
     .compound-frame {
-      background: #FFFFFF;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 0.85rem 1rem;
-      margin: 0 0 1.25rem;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.45rem;
+      background: #FFFFFF; border: 1px solid var(--border-strong); border-radius: 12px;
+      padding: 0.8rem; margin: 0 0 1.15rem; display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
     }
+    [data-theme="dark"] .compound-frame { background: #141925; border-color: #2A3447; }
+    .compound-frame img { display: block; max-width: 100%; max-height: 360px; object-fit: contain; }
+    [data-theme="dark"] .compound-frame img { filter: var(--img-filter); }
 
-    .compound-frame.visible { display: flex; }
+    .options-stack { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1rem; }
+    .options-stack.compact-ae { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.55rem; }
 
-    [data-theme="dark"] .compound-frame {
-      background: #141925;
-      border-color: #2A3447;
-    }
-
-    .compound-frame img {
-      display: block;
-      max-width: 100%;
-      max-height: 360px;
-      width: auto;
-      object-fit: contain;
-    }
-
-    .compound-frame.opt-diag-mode img {
-      max-height: 520px;
-    }
-
-    [data-theme="dark"] .compound-frame img {
-      filter: var(--img-filter);
-    }
-
-    .compound-caption {
-      font-size: 0.7rem;
-      font-family: var(--mono);
-      color: var(--text-3);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    /* Full-Width Digital Text Option Cards */
-    .options-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      margin-bottom: 1.1rem;
-    }
-
-    .options-stack.compact-ae {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.6rem;
-    }
-
+    .opt-row-wrap { display: flex; align-items: stretch; gap: 0.4rem; }
     .opt-card {
-      width: 100%;
-      text-align: left;
-      padding: 0.85rem 1rem;
-      border-radius: 12px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface-2);
-      display: flex;
-      align-items: flex-start;
-      gap: 0.85rem;
-      transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%; text-align: left; padding: 0.8rem 0.95rem; border-radius: 12px;
+      border: 1.5px solid var(--border-strong); background: var(--surface-2);
+      display: flex; align-items: flex-start; gap: 0.8rem; flex: 1;
+      transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
-    .options-stack.compact-ae .opt-card {
-      justify-content: center;
-      align-items: center;
-      padding: 0.9rem 0.5rem;
-    }
-
-    .opt-card:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: var(--surface);
-      transform: translateY(-1px);
-    }
-
+    .options-stack.compact-ae .opt-card { justify-content: center; align-items: center; padding: 0.85rem 0.4rem; }
+    .opt-card:hover:not(:disabled) { border-color: var(--primary); background: var(--surface); }
     .opt-letter-circle {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1.8px solid var(--border-strong);
-      background: var(--surface);
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
-      transition: all 0.16s;
+      width: 27px; height: 27px; border-radius: 50%; border: 1.8px solid var(--border-strong);
+      background: var(--surface); font-family: var(--mono); font-size: 0.8rem; font-weight: 700;
+      color: var(--text-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
     }
+    .opt-card-text { font-size: 0.94rem; line-height: 1.48; flex: 1; padding-top: 2px; }
+    .opt-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-card.selected .opt-letter-circle { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .opt-card.struck .opt-card-text { text-decoration: line-through; opacity: 0.45; }
+    .strike-mini-btn {
+      width: 32px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text-3); font-size: 0.78rem; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; transition: all 0.14s;
+    }
+    .strike-mini-btn:hover, .strike-mini-btn.active { color: var(--err); border-color: var(--err); background: var(--err-soft); }
 
-    .opt-card-text {
-      font-size: 0.96rem;
-      line-height: 1.5;
-      color: var(--text);
-      flex: 1;
-      padding-top: 2px;
-    }
-
-    .opt-card.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .opt-card.selected .opt-letter-circle {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-
-    /* Post-Check / Review Option States */
-    .opt-card.rev-hit {
-      border-color: var(--ok);
-      background: var(--ok-soft);
-    }
+    .opt-card.rev-hit { border-color: var(--ok); background: var(--ok-soft); }
     .opt-card.rev-hit .opt-letter-circle { background: var(--ok); border-color: var(--ok); color: #fff; }
-
-    .opt-card.rev-miss {
-      border-color: var(--warn);
-      border-style: dashed;
-      background: var(--warn-soft);
-    }
+    .opt-card.rev-miss { border-color: var(--warn); border-style: dashed; background: var(--warn-soft); }
     .opt-card.rev-miss .opt-letter-circle { border-color: var(--warn); color: var(--warn); }
-
-    .opt-card.rev-wrong {
-      border-color: var(--err);
-      background: var(--err-soft);
-    }
+    .opt-card.rev-wrong { border-color: var(--err); background: var(--err-soft); }
     .opt-card.rev-wrong .opt-letter-circle { background: var(--err); border-color: var(--err); color: #fff; }
 
-    .opt-status-tag {
-      font-family: var(--mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      white-space: nowrap;
-      align-self: center;
-      padding: 0.16rem 0.48rem;
-      border-radius: 6px;
-    }
-
     .feedback-banner {
-      padding: 0.8rem 1rem;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
+      padding: 0.78rem 1rem; border-radius: 10px; font-size: 0.84rem; font-weight: 500;
+      margin-bottom: 0.95rem; display: flex; align-items: center; justify-content: space-between; gap: 0.7rem; flex-wrap: wrap;
     }
 
-    .q-nav-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-      flex-wrap: wrap;
+    /* Personal Note Box inside Question */
+    .note-box-area {
+      margin-top: 0.75rem; padding: 0.75rem; border-radius: 10px;
+      background: var(--surface-2); border: 1px dashed var(--border-strong); display: none;
+    }
+    .note-box-area.open { display: block; }
+    .note-box-area textarea {
+      width: 100%; min-height: 62px; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.5rem 0.65rem; background: var(--surface); font-size: 0.84rem; resize: vertical; outline: none;
     }
 
-    .btn-sec {
-      padding: 0.55rem 1rem;
-      border-radius: 9px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      font-size: 0.84rem;
-      font-weight: 600;
-      transition: all 0.15s;
-    }
-
-    .btn-sec:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
-    .btn-sec:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    .btn-prim {
-      padding: 0.55rem 1.15rem;
-      border-radius: 9px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.84rem;
-      font-weight: 600;
-    }
-
-    .btn-prim:hover { background: var(--primary-hover); }
-
-    /* Right Sidebar Question Navigator Grid */
+    /* Navigator Sidebar */
     .nav-sidebar { position: sticky; top: 4.5rem; }
-
     .q-dots-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 0.38rem;
-      max-height: 430px;
-      overflow-y: auto;
-      padding-right: 3px;
-      margin: 0.85rem 0;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.36rem;
+      max-height: 410px; overflow-y: auto; padding-right: 3px; margin: 0.8rem 0;
     }
-
     .q-dot {
-      padding: 0.42rem 0.2rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      font-family: var(--mono);
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: var(--text-2);
-      text-align: center;
-      transition: all 0.14s;
+      padding: 0.4rem 0.15rem; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+      color: var(--text-2); text-align: center;
     }
-
     .q-dot.current { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-soft); color: var(--primary); }
     .q-dot.answered { background: var(--primary); color: #fff; border-color: var(--primary); }
     .q-dot.warn-sel { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
@@ -717,64 +361,113 @@
     .q-dot.st-part { background: var(--warn); color: #fff; border-color: var(--warn); }
     .q-dot.st-err { background: var(--err); color: #fff; border-color: var(--err); }
 
-    /* Results & History */
+    /* =========================================================================
+       VIEW 4: BARRON'S TEXTBOOK READER + SLIDE-OVER LOOKUP DRAWER
+       ========================================================================= */
+    .barrons-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 1.3rem; align-items: start; }
+    @media (max-width: 960px) { .barrons-layout { grid-template-columns: 1fr; } }
+
+    .barrons-toc { max-height: calc(100vh - 140px); overflow-y: auto; display: flex; flex-direction: column; gap: 0.3rem; }
+    .toc-item {
+      text-align: left; padding: 0.55rem 0.72rem; border-radius: 9px; font-size: 0.81rem; font-weight: 500;
+      color: var(--text-2); border: 1px solid transparent; transition: all 0.14s;
+      display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;
+    }
+    .toc-item:hover { background: var(--surface-2); color: var(--text); }
+    .toc-item.active { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); font-weight: 700; }
+    .toc-pages { font-family: var(--mono); font-size: 0.68rem; color: var(--text-3); white-space: nowrap; }
+
+    .barrons-reader-body {
+      font-family: var(--serif); font-size: 1.08rem; line-height: 1.78; color: var(--text);
+    }
+    .barrons-page-card {
+      padding: 1.25rem 0; border-bottom: 1px solid var(--border);
+    }
+    .barrons-page-badge {
+      display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
+      padding: 0.18rem 0.55rem; border-radius: 6px; background: var(--surface-3); color: var(--text-2);
+      margin-bottom: 0.75rem;
+    }
+    .barrons-para { margin-bottom: 0.85rem; }
+    mark.hl { background: var(--hl-bg); color: var(--hl-text); padding: 0 3px; border-radius: 4px; font-weight: 600; }
+
+    /* Barron's Slide-Over Lookup Drawer (from inside any Biology Question!) */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(3px);
+      z-index: 300; display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .side-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 96vw);
+      background: var(--surface); border-left: 1px solid var(--border-strong);
+      z-index: 310; transform: translateX(100%); transition: transform 0.28s cubic-bezier(0.22,1,0.36,1);
+      display: flex; flex-direction: column; box-shadow: -12px 0 40px rgba(0,0,0,0.22);
+    }
+    .side-drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 1.05rem 1.25rem; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+    }
+    .drawer-content { padding: 1.1rem 1.25rem 2rem; overflow-y: auto; flex: 1; }
+    .barrons-hit-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 0.95rem 1.05rem; margin-bottom: 0.85rem;
+    }
+
+    /* Results, Charts & Modals */
     .grade-hero {
-      text-align: center;
-      padding: 2rem 1.5rem;
-      border-radius: 16px;
+      text-align: center; padding: 1.85rem 1.4rem; border-radius: 16px;
       background: linear-gradient(135deg, var(--primary-soft), var(--surface));
-      border: 1px solid var(--primary-border);
-      margin-bottom: 1.4rem;
+      border: 1px solid var(--primary-border); margin-bottom: 1.25rem;
+    }
+    .grade-big { font-family: var(--mono); font-size: clamp(3rem, 7vw, 4.5rem); font-weight: 800; color: var(--primary); line-height: 1.05; }
+    .stats-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 0.75rem; margin-top: 1.15rem; text-align: left; }
+    .stat-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 0.95rem; }
+    .stat-tile small { font-size: 0.7rem; color: var(--text-2); text-transform: uppercase; font-weight: 700; }
+    .stat-tile strong { display: block; font-size: 1.3rem; font-family: var(--mono); margin-top: 2px; }
+
+    .history-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    .history-table th, .history-table td { padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--border); text-align: left; }
+    .history-table th { font-size: 0.7rem; text-transform: uppercase; color: var(--text-2); }
+
+    /* Auth / Chunk Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(4px);
+      z-index: 400; display: none; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px;
+      max-width: 460px; width: 100%; padding: 1.5rem 1.65rem; box-shadow: 0 24px 60px rgba(0,0,0,0.32);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-card h3 { font-size: 1.15rem; margin-bottom: 0.35rem; }
+    .google-btn {
+      width: 100%; padding: 0.72rem 1rem; border-radius: 10px;
+      border: 1.5px solid var(--border-strong); background: var(--surface);
+      font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+      margin: 0.85rem 0; transition: all 0.15s;
+    }
+    .google-btn:hover { border-color: var(--primary); background: var(--surface-2); }
+
+    @media (max-width: 640px) {
+      .navbar-inner { padding: 0.55rem 0.8rem; }
+      .main-wrap { padding: 0.9rem 0.8rem 3.5rem; }
+      .card, .q-stage-card { padding: 1rem 0.95rem; }
+      .nav-tabs { width: 100%; }
+      .nav-tab { flex: 1; text-align: center; padding: 0.4rem 0.45rem; font-size: 0.74rem; }
     }
 
-    .grade-big {
-      font-family: var(--mono);
-      font-size: clamp(3.2rem, 8vw, 4.8rem);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      color: var(--primary);
-      line-height: 1.05;
-    }
-
-    .stats-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 0.8rem;
-      margin-top: 1.25rem;
-      text-align: left;
-    }
-
-    .stat-tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.9rem 1rem;
-    }
-
-    .stat-tile small { font-size: 0.72rem; color: var(--text-2); text-transform: uppercase; font-weight: 600; }
-    .stat-tile strong { display: block; font-size: 1.35rem; font-family: var(--mono); margin-top: 2px; }
-
-    .history-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    .history-table th, .history-table td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); text-align: left; }
-    .history-table th { font-size: 0.72rem; text-transform: uppercase; color: var(--text-2); }
-
-    /* Print / PDF Stylesheet */
     @media print {
-      .navbar, .nav-sidebar, .solver-topbar, .q-nav-footer, #builderView, #historyView, #solverView {
+      .navbar, .nav-sidebar, .solver-topbar, .q-nav-footer, #builderView, #masteryView, #barronsView, #historyView, #solverView {
         display: none !important;
       }
       body { background: #fff !important; color: #000 !important; }
       #printContainer { display: block !important; font-family: Georgia, serif; }
-      .print-q-block {
-        page-break-inside: avoid;
-        border-bottom: 1px solid #e2e8f0;
-        padding: 10px 0;
-        margin-bottom: 8px;
-      }
+      .print-q-block { page-break-inside: avoid; border-bottom: 1px solid #ddd; padding: 10px 0; }
       .print-q-block img { max-width: 90%; max-height: 220px; object-fit: contain; display: block; margin: 8px 0; }
       .print-opts { margin-left: 18px; margin-top: 4px; font-size: 13px; line-height: 1.5; }
     }
-
     #printContainer { display: none; }
   </style>
 </head>
@@ -786,192 +479,216 @@
       <div class="logo-group">
         <div class="logo-badge">UMF</div>
         <div>
-          <span class="logo-text">UMFCV 2026 · Generator Teste</span>
-          <span class="logo-sub" id="dbLoadedSubtitle">Se încarcă baza de date...</span>
+          <span class="logo-text">UMFCV 2026 · Hub Admitere</span>
+          <span class="logo-sub" id="dbLoadedSubtitle">Se încarcă...</span>
         </div>
       </div>
 
       <nav class="nav-tabs">
-        <button class="nav-tab active" data-view="builderView">⚙️ Generator Test</button>
+        <button class="nav-tab active" data-view="builderView">⚙️ Generator</button>
+        <button class="nav-tab" data-view="masteryView">📚 Cap-Coadă</button>
         <button class="nav-tab" data-view="solverView" id="solverTabBtn">📝 Test Activ</button>
-        <button class="nav-tab" data-view="historyView">📊 Istoric &amp; Greșeli</button>
+        <button class="nav-tab" data-view="barronsView">📖 Barron's</button>
+        <button class="nav-tab" data-view="historyView">📊 Statistici</button>
       </nav>
 
       <div class="nav-right">
-        <button class="icon-btn active" id="soundToggleBtn" title="Sunete discrete">🔊 Sunet</button>
-        <button class="icon-btn" id="themeToggleBtn" title="Temă Light / Dark">🌙 Dark</button>
+        <button class="icon-btn" id="authHeaderBtn" title="Conectare Firebase pentru sincronizare pe toate dispozitivele">👤 Cont Cloud</button>
+        <button class="icon-btn active" id="soundToggleBtn" title="Sunete tactile">🔊</button>
+        <button class="icon-btn" id="themeToggleBtn" title="Temă Light / Dark">🌙</button>
       </div>
     </div>
   </header>
 
   <main class="main-wrap">
 
-    <!-- VIEW 1: GENERATOR DE TESTE -->
+    <!-- =================================================================== -->
+    <!-- VIEW 1: GENERATOR DE TESTE & CĂUTARE ÎN GRILE                       -->
+    <!-- =================================================================== -->
     <section id="builderView" class="view-section active">
       <div class="presets-grid">
         <button class="preset-btn" id="presetOfficialBtn">
-          <strong>🎯 Simulare Oficială Admitere (100 grile)</strong>
-          <span>80 Bio (14 CS* + 66 CM) · 20 Chimie (4 CS* + 16 CM)</span>
+          <strong>🎯 Simulare Oficială (100 grile · 3h)</strong>
+          <span>80 Bio (14 CS*+66 CM) · 20 Chimie (4 CS*+16 CM)</span>
         </button>
-        <button class="preset-btn" id="presetQuick25Btn">
-          <strong>⚡ Test Rapid (25 grile)</strong>
-          <span>20 Bio (4 CS* + 16 CM) · 5 Chimie (1 CS* + 4 CM)</span>
+        <button class="preset-btn" id="presetBlitzBtn">
+          <strong>⚡ Blitz / Sprint (15 grile · 15m)</strong>
+          <span>Antrenament rapid din capitolele bifate</span>
         </button>
-        <button class="preset-btn" id="presetBioOnlyBtn">
-          <strong>🧬 Doar Biologie (50 grile)</strong>
-          <span>10 CS* + 40 CM din capitolele bifate</span>
+        <button class="preset-btn" id="presetMarathonBtn">
+          <strong>🔥 Maraton „Fără Greșeală”</strong>
+          <span id="marathonRecordSub">Streak continuu · Record: 0</span>
         </button>
         <button class="preset-btn" id="presetMistakesBtn">
-          <strong>🔁 Recapitulare Grile Greșite</strong>
-          <span id="mistakesPresetSub">Reia grilele la care nu ai luat 5p</span>
+          <strong>🔁 Coadă Greșeli (Smart Review)</strong>
+          <span id="mistakesPresetSub">Ies din coadă doar la 5/5p</span>
+        </button>
+        <button class="preset-btn" id="presetFavsBtn">
+          <strong>⭐ Grile Favorite Salvate</strong>
+          <span id="favsPresetSub">0 grile marcate cu stea</span>
         </button>
       </div>
 
       <div class="builder-layout">
         <div class="card">
           <div class="card-title">
-            <span>1. Alege Capitolele din Ambele Cărți</span>
-            <span style="font-size: 0.75rem; font-weight: 500; color: var(--text-2);">Opțional: setează <code>Max</code> per capitol</span>
+            <span>1. Alege Capitolele (Biologie + Chimie)</span>
+            <span style="font-size: 0.74rem; color: var(--text-2); font-weight: 500;">Opțional: <code>Max</code> per capitol</span>
           </div>
-          <p class="card-sub">Text digital curat pentru toate cele 23 capitole de <em>Biologie</em> și 9 capitole de <em>Chimie</em> (cu imagini exclusiv pentru compușii chimici 2D desenați).</p>
+          <p class="card-sub">Toate cele 23 capitole de Biologie și 9 capitole de Chimie Organică. Progresul și stăpânirea se salvează automat.</p>
 
           <div class="disc-bar">
             <div class="disc-pills">
               <button class="disc-pill active-bio" id="tabBioBtn">Biologie (23 cap.)</button>
               <button class="disc-pill" id="tabChemBtn">Chimie Organică (9 cap.)</button>
             </div>
-            <div style="display: flex; gap: 0.4rem;">
+            <div style="display:flex; gap:0.4rem;">
               <button class="icon-btn" id="selectAllCurDiscBtn">✓ Bifează toate</button>
-              <button class="icon-btn" id="clearAllCurDiscBtn">✕ Debifează toate</button>
+              <button class="icon-btn" id="clearAllCurDiscBtn">✕ Debifează</button>
             </div>
           </div>
 
           <div class="chapters-grid" id="chaptersGrid"></div>
+
+          <!-- Instant Keyword Search across all 3,751 questions -->
+          <div class="search-bar-row">
+            <input type="text" class="styled-input" id="globalQSearchInput" style="flex:1; min-width:210px;"
+                   placeholder="🔎 Caută în toate cele 3.751 grile (ex. aldosteron, mitrală, anilină)..." />
+            <button class="btn-prim" id="startKeywordTestBtn" disabled>Testează grilele găsite (0)</button>
+          </div>
+          <div id="keywordSearchStatus" style="font-size:0.76rem; color:var(--text-2); margin-top:0.4rem;"></div>
         </div>
 
-        <div class="config-panel">
-          <div class="card">
-            <div class="card-title">2. Parametri Test</div>
-            <p class="card-sub">Configurează numărul de grile simple (<code>*</code>) și multiple.</p>
+        <!-- Right Parameters Panel -->
+        <div class="card" style="position: sticky; top: 4.5rem;">
+          <div class="card-title">2. Parametri Test</div>
+          <p class="card-sub">Configurează numărul de grile, cronometrul și modul de lucru.</p>
 
-            <div class="form-group">
-              <label class="form-label" style="color: var(--bio);">Biologie (din capitolele bifate)</label>
-              <div class="num-row-2">
-                <div class="input-box">
-                  <span>Complement Simplu (*)</span>
-                  <input type="number" min="0" max="500" class="styled-input" id="inpBioCS" value="14" />
-                </div>
-                <div class="input-box">
-                  <span>Complement Multiplu</span>
-                  <input type="number" min="0" max="1500" class="styled-input" id="inpBioCM" value="66" />
-                </div>
-              </div>
+          <div class="form-group">
+            <label class="form-label" style="color: var(--bio);">Biologie</label>
+            <div class="num-row-2">
+              <div class="input-box"><span>Simplu (*)</span><input type="number" min="0" max="600" class="styled-input" id="inpBioCS" value="14" /></div>
+              <div class="input-box"><span>Multiplu</span><input type="number" min="0" max="1800" class="styled-input" id="inpBioCM" value="66" /></div>
             </div>
+          </div>
 
-            <div class="form-group">
-              <label class="form-label" style="color: var(--chem);">Chimie Organică (din capitolele bifate)</label>
-              <div class="num-row-2">
-                <div class="input-box">
-                  <span>Complement Simplu (*)</span>
-                  <input type="number" min="0" max="500" class="styled-input" id="inpChemCS" value="4" />
-                </div>
-                <div class="input-box">
-                  <span>Complement Multiplu</span>
-                  <input type="number" min="0" max="1000" class="styled-input" id="inpChemCM" value="16" />
-                </div>
-              </div>
+          <div class="form-group">
+            <label class="form-label" style="color: var(--chem);">Chimie Organică</label>
+            <div class="num-row-2">
+              <div class="input-box"><span>Simplu (*)</span><input type="number" min="0" max="600" class="styled-input" id="inpChemCS" value="4" /></div>
+              <div class="input-box"><span>Multiplu</span><input type="number" min="0" max="1000" class="styled-input" id="inpChemCM" value="16" /></div>
             </div>
+          </div>
 
-            <div class="form-group">
-              <label class="form-label">Mod de lucru</label>
-              <select class="styled-select" id="selMode">
-                <option value="exam">Mod Simulare Examen (nota și baremul la final)</option>
-                <option value="study">Mod Antrenament / Învață (verificare pe loc)</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label class="form-label">Mod de rezolvare</label>
+            <select class="styled-select" id="selMode">
+              <option value="exam">Simulare Examen (nota + barem la final)</option>
+              <option value="study">Antrenament / Învață (verificare pe loc + Barron's)</option>
+            </select>
+          </div>
 
-            <div class="form-group">
-              <label class="form-label">Ordinea grilelor</label>
-              <select class="styled-select" id="selOrder">
-                <option value="official">Oficială UMFCV (Bio CS* → Bio CM → Chimie CS* → Chimie CM)</option>
-                <option value="discipline">Pe discipline amestecat (Bio → Chimie)</option>
-                <option value="fullmix">Amestecat complet (Mix 100%)</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label class="form-label">Cronometru</label>
+            <select class="styled-select" id="selTimerLimit">
+              <option value="0">Cronometru simplu (fără limită)</option>
+              <option value="180">Countdown Oficial — 3 ore (180 min)</option>
+              <option value="90">Countdown — 90 minute</option>
+              <option value="45">Countdown — 45 minute</option>
+              <option value="20">Countdown — 20 minute</option>
+              <option value="15">Countdown Blitz — 15 minute</option>
+            </select>
+          </div>
 
-            <div class="form-group">
-              <label class="form-label">Filtru selecție grile</label>
-              <select class="styled-select" id="selPoolFilter">
-                <option value="all">Toate grilele din capitolele bifate</option>
-                <option value="unseen">Doar grile nerezolvate încă</option>
-                <option value="mistakes">Doar grile greșite / parțiale anterior</option>
-                <option value="smart">Smart: prioritizează greșitele + nerezolvatele</option>
-              </select>
-              <label class="checkbox-opt">
-                <input type="checkbox" id="chkBlindMode" />
-                <span>Ascunde capitolul în timpul rezolvării (Mod Orb)</span>
-              </label>
-            </div>
+          <div class="form-group">
+            <label class="form-label">Ordinea grilelor</label>
+            <select class="styled-select" id="selOrder">
+              <option value="official">Oficială UMFCV (Bio CS* → Bio CM → Chimie CS* → Chimie CM)</option>
+              <option value="discipline">Pe discipline amestecat (Bio → Chimie)</option>
+              <option value="fullmix">Amestecat complet (Mix 100%)</option>
+            </select>
+          </div>
 
-            <div class="pool-summary-box" id="poolSummaryBox"></div>
+          <div class="form-group">
+            <label class="form-label">Filtru selecție</label>
+            <select class="styled-select" id="selPoolFilter">
+              <option value="all">Toate grilele din capitolele bifate</option>
+              <option value="unseen">Doar grile nerezolvate încă</option>
+              <option value="mistakes">Doar grile din coada de greșeli (&lt;5p)</option>
+              <option value="favs">Doar grile favorite (⭐)</option>
+              <option value="smart">Smart: prioritizează greșitele + nerezolvatele</option>
+            </select>
+            <label class="checkbox-opt">
+              <input type="checkbox" id="chkBlindMode" />
+              <span>Ascunde capitolul în timpul testului (Mod Orb)</span>
+            </label>
+          </div>
 
-            <div style="margin-top: 1rem;">
-              <button class="primary-cta" id="generateTestBtn">🚀 Generează &amp; Începe Testul</button>
-            </div>
+          <div class="pool-summary-box" id="poolSummaryBox"></div>
+          <div style="margin-top: 0.95rem;">
+            <button class="primary-cta" id="generateTestBtn">🚀 Generează &amp; Începe Testul</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 2: TEST ACTIV & REZULTATE -->
+    <!-- =================================================================== -->
+    <!-- VIEW 2: CAP-COADĂ (ÎNVĂȚARE DIN GRILE PE FIECARE CAPITOL)           -->
+    <!-- =================================================================== -->
+    <section id="masteryView" class="view-section">
+      <div class="card">
+        <div class="card-title">
+          <span>📚 Parcurgere Capitol Cap-Coadă (Învățare din Grile)</span>
+          <div class="disc-pills">
+            <button class="disc-pill active-bio" id="masteryBioTab">Biologie (23)</button>
+            <button class="disc-pill" id="masteryChemTab">Chimie Organică (9)</button>
+          </div>
+        </div>
+        <p class="card-sub">
+          Parcurge <strong>toate grilele dintr-un capitol de la #1 la #N</strong> (sau pe calupuri), cu verificare instantă, salvare automată a poziției, acces rapid la <strong>Barron's</strong> și repetare automată a grilelor greșite până le stăpânești pe toate cu <code>5/5p</code>.
+        </p>
+        <div class="mastery-grid" id="masteryGrid"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: TEST ACTIV & REZULTATE                                      -->
+    <!-- =================================================================== -->
     <section id="solverView" class="view-section">
       <div id="noActiveTestMsg" class="card" style="text-align: center; padding: 3rem 1.5rem;">
         <h2 style="margin-bottom: 0.5rem;">Nu ai niciun test activ</h2>
-        <p style="color: var(--text-2); margin-bottom: 1.2rem;">Alege capitolele și numărul de grile din Generator pentru a porni un test nou.</p>
-        <button class="btn-prim" onclick="switchView('builderView')">Mergi la Generator</button>
+        <p style="color: var(--text-2); margin-bottom: 1.2rem;">Pornește un test personalizat din <strong>Generator</strong> sau un capitol complet din <strong>Cap-Coadă</strong>.</p>
+        <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
+          <button class="btn-prim" onclick="switchView('masteryView')">📚 Cap-Coadă pe Capitole</button>
+          <button class="btn-sec" onclick="switchView('builderView')">⚙️ Generator Test</button>
+        </div>
       </div>
 
       <div id="activeTestContainer" style="display: none;">
-        <!-- Results Summary -->
+        <!-- Results Dashboard -->
         <div id="resultsDashboard" style="display: none;">
           <div class="grade-hero">
-            <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-2);">
+            <div style="font-size:0.76rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-2);" id="resHeroEyebrow">
               NOTA OFICIALĂ UMFCV · 2 ZECIMALE FĂRĂ ROTUNJIRE
             </div>
             <div class="grade-big" id="resGradeBig">1.00</div>
-            <div style="font-family: var(--mono); font-size: 0.82rem; color: var(--text-2); margin-top: 0.3rem;" id="resFormulaLine"></div>
+            <div style="font-family:var(--mono); font-size:0.82rem; color:var(--text-2); margin-top:0.3rem;" id="resFormulaLine"></div>
 
             <div class="stats-4">
-              <div class="stat-tile">
-                <small>Punctaj Total</small>
-                <strong id="resPtsTotal">0 / 0 p</strong>
-                <span style="font-size: 0.75rem; color: var(--text-2);" id="resBreakdown"></span>
-              </div>
-              <div class="stat-tile">
-                <small>Biologie</small>
-                <strong id="resBioPts">—</strong>
-                <span style="font-size: 0.75rem; color: var(--text-2);" id="resBioGrade"></span>
-              </div>
-              <div class="stat-tile">
-                <small>Chimie Organică</small>
-                <strong id="resChemPts">—</strong>
-                <span style="font-size: 0.75rem; color: var(--text-2);" id="resChemGrade"></span>
-              </div>
-              <div class="stat-tile">
-                <small>Timp &amp; Concordanțe</small>
-                <strong id="resTimeTaken">00:00</strong>
-                <span style="font-size: 0.75rem; color: var(--text-2);" id="resConcTotal"></span>
-              </div>
+              <div class="stat-tile"><small>Punctaj Total</small><strong id="resPtsTotal">0 / 0 p</strong><span style="font-size:0.74rem;color:var(--text-2);" id="resBreakdown"></span></div>
+              <div class="stat-tile"><small>Biologie</small><strong id="resBioPts">—</strong><span style="font-size:0.74rem;color:var(--text-2);" id="resBioGrade"></span></div>
+              <div class="stat-tile"><small>Chimie Organică</small><strong id="resChemPts">—</strong><span style="font-size:0.74rem;color:var(--text-2);" id="resChemGrade"></span></div>
+              <div class="stat-tile"><small>Timp &amp; Concordanțe</small><strong id="resTimeTaken">00:00</strong><span style="font-size:0.74rem;color:var(--text-2);" id="resConcTotal"></span></div>
             </div>
 
-            <div style="margin-top: 1.25rem; display: flex; justify-content: center; gap: 0.6rem; flex-wrap: wrap;">
-              <button class="btn-prim" id="retryMistakesFromResultBtn">🔁 Refă doar grilele greșite din acest test</button>
-              <button class="btn-sec" id="exportPdfFromResultBtn">🖨️ Printează / Salvează PDF (+ Barem)</button>
-              <button class="btn-sec" onclick="switchView('builderView')">⚙️ Generează alt test</button>
+            <div style="margin-top: 1.2rem; display:flex; justify-content:center; gap:0.55rem; flex-wrap:wrap;">
+              <button class="btn-prim" id="retryMistakesFromResultBtn">🔁 Repetă grilele greșite din această rundă</button>
+              <button class="btn-sec" id="exportPdfFromResultBtn">🖨️ Printează / PDF (+ Barem)</button>
+              <button class="btn-sec" onclick="switchView('masteryView')">📚 Înapoi la Cap-Coadă</button>
             </div>
           </div>
 
-          <div class="card" style="margin-bottom: 1.25rem;">
+          <div class="card" style="margin-bottom: 1.2rem;">
             <div class="card-title">Performanță pe capitole</div>
             <table class="history-table" id="resChaptersTable">
               <thead><tr><th>Disciplină</th><th>Capitol</th><th>Grile</th><th>Punctaj</th><th>Procent</th></tr></thead>
@@ -980,69 +697,33 @@
           </div>
         </div>
 
-        <!-- Solver Top Bar -->
+        <!-- Solver Top Control Bar -->
         <div class="solver-topbar">
-          <div style="display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap;">
-            <span class="badge badge-cs" id="activeModeBadge">Mod Examen</span>
-            <button class="timer-badge" id="timerBtn" title="Click pentru pauză / reluare">
-              ⏱️ <span id="timerText">00:00:00</span>
-            </button>
-            <span style="font-size: 0.82rem; color: var(--text-2);" id="progressLabel">Completate: 0 / 0</span>
+          <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+            <span class="badge badge-cs" id="activeModeBadge">Simulare</span>
+            <span class="badge badge-streak" id="liveStreakBadge" style="display:none;">🔥 Streak: 0</span>
+            <button class="timer-badge" id="timerBtn" title="Pauză / Reluare cronometru">⏱️ <span id="timerText">00:00:00</span></button>
+            <span style="font-size:0.8rem; color:var(--text-2);" id="progressLabel">0 / 0</span>
           </div>
 
-          <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
-            <button class="icon-btn" id="exportPdfBtn" title="Printează sau salvează testul ca PDF">🖨️ PDF</button>
-            <button class="icon-btn" id="exportHtmlBtn" title="Salvează acest test ca fișier HTML individual">📥 Export HTML</button>
-            <button class="btn-prim" id="finishTestBtn">✓ Finalizează &amp; Calculează Nota</button>
+          <div style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
+            <button class="icon-btn" id="toggleListModeBtn" title="Comută 1 câte 1 / Listă completă">☰ Listă</button>
+            <button class="icon-btn" id="exportPdfBtn" title="Printează / Salvează PDF">🖨️ PDF</button>
+            <button class="icon-btn" id="exportHtmlBtn" title="Descarcă testul ca HTML autonom">📥 HTML</button>
+            <button class="btn-prim" id="finishTestBtn">✓ Finalizează &amp; Nota</button>
           </div>
         </div>
 
-        <!-- Question Stage + Navigator -->
         <div class="solver-layout">
-          <div class="q-stage-card">
-            <div class="q-stage-header">
-              <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap;">
-                <span class="q-num-pill" id="stageQNum">1.</span>
-                <span class="badge" id="stageTypeBadge"></span>
-                <span class="badge" id="stageSubjBadge"></span>
-                <span style="font-size: 0.8rem; color: var(--text-2);" id="stageChapName"></span>
-              </div>
-              <button class="icon-btn" id="flagQBtn" title="Marchează pentru revizuire (F)">🚩 Marchează</button>
-            </div>
-
-            <!-- Crisp Digital Question Stem -->
-            <div class="q-stem-text" id="stageStemText"></div>
-
-            <!-- Chemical Compound Diagram (ONLY displayed for Chemistry questions with 2D drawn compounds!) -->
-            <div class="compound-frame" id="compoundFrame">
-              <span class="compound-caption">Structură chimică din culegere</span>
-              <img id="compoundImg" alt="Compus chimic" />
-            </div>
-
-            <!-- Study / Review Feedback Banner -->
-            <div id="studyFeedbackBanner" class="feedback-banner" style="display: none;"></div>
-
-            <!-- Interactive Digital Options a-e -->
-            <div class="options-stack" id="optionsStack"></div>
-
-            <!-- Bottom Navigation -->
-            <div class="q-nav-footer">
-              <button class="btn-sec" id="prevQBtn">← Anterioara</button>
-              <div style="display: flex; gap: 0.5rem; align-items: center;">
-                <button class="btn-prim" id="studyCheckBtn" style="display: none;">✓ Verifică răspunsul (Enter)</button>
-                <span style="font-size: 0.74rem; color: var(--text-3); font-family: var(--mono);">Taste: A–E · ← / →</span>
-              </div>
-              <button class="btn-prim" id="nextQBtn">Următoarea →</button>
-            </div>
-          </div>
+          <div id="solverCardsColumn"></div>
 
           <aside class="card nav-sidebar">
             <div class="card-title">
               <span>Navigator Grile</span>
-              <span style="font-family: var(--mono); font-size: 0.78rem; color: var(--text-2);" id="navCountRatio">0/0</span>
+              <span style="font-family:var(--mono); font-size:0.77rem; color:var(--text-2);" id="navCountRatio">0/0</span>
             </div>
-            <div style="font-size: 0.72rem; color: var(--text-2);">
-              <code>*</code> = Complement simplu · Portocaliu = avertisment anulare CM (1 sau 5 marcate)
+            <div style="font-size:0.71rem; color:var(--text-2);">
+              <code>*</code> = Simplu · Click dreapta / <code>✕</code> taie variante false
             </div>
             <div class="q-dots-grid" id="qDotsGrid"></div>
             <button class="icon-btn" style="width:100%; justify-content:center;" id="jumpNextUnansweredBtn">Salt la următoarea nemarcată</button>
@@ -1051,21 +732,80 @@
       </div>
     </section>
 
-    <!-- VIEW 3: ISTORIC & STATISTICI -->
+    <!-- =================================================================== -->
+    <!-- VIEW 4: MANUAL BARRON'S INTEGRAT (604 PAGINI, 23 CAPITOLE + GLOSAR) -->
+    <!-- =================================================================== -->
+    <section id="barronsView" class="view-section">
+      <div class="barrons-layout">
+        <aside class="card" style="position: sticky; top: 4.5rem;">
+          <div class="card-title">📖 Cuprins Barron's</div>
+          <p class="card-sub" style="margin-bottom:0.7rem;">Anatomie și fiziologie umană (23 cap. + Glosar)</p>
+          <div class="barrons-toc" id="barronsTocList"></div>
+        </aside>
+
+        <div class="card">
+          <div style="display:flex; gap:0.55rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem; padding-bottom:0.9rem; border-bottom:1px solid var(--border);">
+            <input type="text" class="styled-input" id="barronsSearchInput" style="flex:1; min-width:220px;"
+                   placeholder="🔎 Caută în toată cartea Barron's (604 pagini, ex. nodul sinusal, sarcomere, nefron)..." />
+            <button class="btn-prim" id="barronsSearchBtn">Caută</button>
+            <button class="icon-btn" id="barronsClearSearchBtn" style="display:none;">✕ Capitol</button>
+            <button class="icon-btn" id="barronsFontMinus" title="Micșorează textul">A-</button>
+            <button class="icon-btn" id="barronsFontPlus" title="Mărește textul">A+</button>
+          </div>
+
+          <div id="barronsHeaderBar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.9rem;">
+            <div>
+              <h2 id="barronsCurrentTitle" style="font-size:1.25rem;"></h2>
+              <span id="barronsCurrentMeta" style="font-size:0.78rem; color:var(--text-2);"></span>
+            </div>
+            <button class="btn-prim" id="barronsPracticeChapterBtn" style="display:none;">📚 Fă grilele din acest capitol (Cap-Coadă)</button>
+          </div>
+
+          <div class="barrons-reader-body" id="barronsReaderBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: STATISTICI, EVOLUȚIE & BACKUP                               -->
+    <!-- =================================================================== -->
     <section id="historyView" class="view-section">
-      <div class="stats-4" style="margin-top: 0; margin-bottom: 1.4rem;">
+      <div class="stats-4" style="margin-top:0; margin-bottom:1.3rem;">
         <div class="stat-tile"><small>Teste Finalizate</small><strong id="histTotalTests">0</strong></div>
         <div class="stat-tile"><small>Medie Note</small><strong id="histAvgGrade">—</strong></div>
-        <div class="stat-tile"><small>Grile Unice Rezolvate</small><strong id="histUniqueSeen">0 / 3762</strong></div>
-        <div class="stat-tile"><small>Grile de Recapitulat (&lt;5p)</small><strong id="histMistakesCount" style="color: var(--err);">0</strong></div>
+        <div class="stat-tile"><small>Grile Stăpânite (5/5p)</small><strong id="histMastered">0 / 3751</strong></div>
+        <div class="stat-tile"><small>Coadă Greșeli (&lt;5p)</small><strong id="histMistakesCount" style="color:var(--err);">0</strong></div>
+        <div class="stat-tile"><small>Record Maraton</small><strong id="histBestStreak" style="color:var(--warn);">🔥 0</strong></div>
       </div>
 
-      <div class="card" style="margin-bottom: 1.4rem;">
-        <div class="card-title">
-          <span>Istoric Teste Salvate</span>
-          <button class="icon-btn" id="clearHistoryBtn" style="color: var(--err);">🗑️ Șterge istoricul</button>
+      <!-- Grade Evolution SVG Chart + Weakest Chapters -->
+      <div class="builder-layout" style="grid-template-columns: 1.3fr 1fr; margin-bottom: 1.3rem;">
+        <div class="card">
+          <div class="card-title">📈 Evoluția Notelor UMFCV</div>
+          <div id="gradeChartContainer" style="margin-top:0.75rem; min-height:175px;"></div>
         </div>
-        <div style="overflow-x: auto; margin-top: 0.75rem;">
+
+        <div class="card">
+          <div class="card-title">
+            <span>🎯 Capitole de Întărit</span>
+            <button class="btn-prim" id="trainWeakestBtn" style="font-size:0.76rem; padding:0.38rem 0.72rem;">Antrenează-le acum</button>
+          </div>
+          <p class="card-sub">Capitolele cu cea mai mică acuratețe din grilele parcurse până acum.</p>
+          <div id="weakChaptersList" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.3rem;">
+        <div class="card-title">
+          <span>Istoric Teste &amp; Backup Progres</span>
+          <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+            <button class="icon-btn" id="exportBackupBtn">💾 Export Backup JSON</button>
+            <button class="icon-btn" id="importBackupBtn">📂 Import Backup JSON</button>
+            <input type="file" id="importBackupFile" accept=".json" style="display:none;" />
+            <button class="icon-btn" id="clearHistoryBtn" style="color:var(--err);">🗑️ Reset Progres</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto; margin-top:0.75rem;">
           <table class="history-table">
             <thead><tr><th>Data</th><th>Mod</th><th>Grile</th><th>Punctaj</th><th>Nota UMFCV</th><th>Timp</th></tr></thead>
             <tbody id="historyTableBody"></tbody>
@@ -1074,10 +814,10 @@
       </div>
 
       <div class="card">
-        <div class="card-title">Progres &amp; Acuratețe pe Capitole</div>
-        <div style="overflow-x: auto; margin-top: 0.75rem;">
+        <div class="card-title">Acoperire &amp; Acuratețe pe cele 32 Capitole</div>
+        <div style="overflow-x:auto; margin-top:0.75rem;">
           <table class="history-table">
-            <thead><tr><th>Disciplină</th><th>Capitol</th><th>Rezolvate</th><th>Greșite (&lt;5p)</th><th>Acuratețe (5p)</th></tr></thead>
+            <thead><tr><th>Disciplină</th><th>Capitol</th><th>Stăpânite (5p)</th><th>În Coada Greșeli</th><th>Acuratețe</th></tr></thead>
             <tbody id="chapterStatsTableBody"></tbody>
           </table>
         </div>
@@ -1086,12 +826,134 @@
 
   </main>
 
+  <!-- Barron's Contextual Slide-Over Drawer ("Vezi în Barron's") -->
+  <div class="drawer-backdrop" id="barronsDrawerBackdrop"></div>
+  <aside class="side-drawer" id="barronsDrawer">
+    <div class="drawer-head">
+      <div>
+        <div style="font-weight:700; font-size:0.98rem;" id="drawerTitle">📖 Pasaje relevante din Barron's</div>
+        <div style="font-size:0.74rem; color:var(--text-2);" id="drawerSub"></div>
+      </div>
+      <button class="icon-btn" id="closeBarronsDrawerBtn">✕ Închide</button>
+    </div>
+    <div class="drawer-content" id="barronsDrawerBody"></div>
+  </aside>
+
+  <!-- Cap-Coadă Custom Chunk Modal -->
+  <div class="modal-backdrop" id="chunkModal">
+    <div class="modal-card">
+      <h3 id="chunkModalTitle">Configurează sesiune Cap-Coadă</h3>
+      <p style="font-size:0.82rem; color:var(--text-2); margin-bottom:1rem;" id="chunkModalSub"></p>
+
+      <div class="form-group">
+        <label class="form-label">Interval grile (calup)</label>
+        <div class="num-row-2">
+          <div class="input-box"><span>De la poziția #</span><input type="number" min="1" class="styled-input" id="chunkFromInp" value="1" /></div>
+          <div class="input-box"><span>Până la #</span><input type="number" min="1" class="styled-input" id="chunkToInp" value="50" /></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Filtru tip / stare</label>
+        <select class="styled-select" id="chunkFilterSel">
+          <option value="all">Toate grilele din interval</option>
+          <option value="unseen">Doar nerezolvate încă</option>
+          <option value="mistakes">Doar greșite (&lt;5p)</option>
+          <option value="cs">Doar Complement Simplu (*)</option>
+          <option value="cm">Doar Complement Multiplu</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Ordine</label>
+        <select class="styled-select" id="chunkOrderSel">
+          <option value="seq">În ordine exactă din culegere (1 → N)</option>
+          <option value="rand">Amestecate aleatoriu</option>
+        </select>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.55rem; margin-top:1.15rem;">
+        <button class="btn-sec" id="closeChunkModalBtn">Anulează</button>
+        <button class="btn-prim" id="launchChunkBtn">▶ Începe Cap-Coadă</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Cloud Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+        <h3>☁️ Sincronizare Cloud (Firebase)</h3>
+        <button class="icon-btn" id="closeAuthModalBtn">✕</button>
+      </div>
+
+      <div id="authSignedOutPanel">
+        <p style="font-size:0.82rem; color:var(--text-2);">
+          Conectează-te ca tot progresul tău (istoric teste, progres <em>Cap-Coadă</em>, coada de greșeli, favorite și notițe) să se sincronizeze automat între PC, telefon și tabletă.
+        </p>
+
+        <button class="google-btn" id="googleSignInBtn">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Continuă cu Google</span>
+        </button>
+
+        <div style="text-align:center; font-size:0.74rem; color:var(--text-3); margin:0.65rem 0;">— sau cu Email și Parolă —</div>
+
+        <div class="form-group">
+          <input type="email" class="styled-input" id="authEmailInp" placeholder="Adresa de email" />
+        </div>
+        <div class="form-group">
+          <input type="password" class="styled-input" id="authPassInp" placeholder="Parolă (min. 6 caractere)" />
+        </div>
+        <div id="authErrorMsg" style="font-size:0.78rem; color:var(--err); margin-bottom:0.65rem; min-height:1rem;"></div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-prim" style="flex:1;" id="emailLoginBtn">Intră în cont</button>
+          <button class="btn-sec" style="flex:1;" id="emailRegisterBtn">Creează cont nou</button>
+        </div>
+      </div>
+
+      <div id="authSignedInPanel" style="display:none;">
+        <div style="padding:0.9rem; border-radius:10px; background:var(--ok-soft); border:1px solid var(--ok); margin:0.75rem 0;">
+          <div style="font-weight:700; color:var(--ok);">☁️ Conectat și sincronizat în timp real</div>
+          <div style="font-size:0.84rem; margin-top:4px;" id="authUserEmailLabel"></div>
+          <div style="font-size:0.74rem; color:var(--text-2); margin-top:2px;" id="authLastSyncLabel"></div>
+        </div>
+        <div style="display:flex; gap:0.5rem; margin-top:1rem;">
+          <button class="btn-sec" style="flex:1;" id="forceSyncNowBtn">🔄 Sincronizează acum</button>
+          <button class="btn-sec" style="flex:1; color:var(--err);" id="signOutBtn">Deconectare</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="printContainer"></div>
+
+  <!-- Firebase Compat SDKs (loaded gracefully; app works 100% offline even if CDN unavailable) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+  <!-- Embedded Question Database (3,751 questions + 87 Chem 2D compounds) & Barron's 604-Page Textbook -->
   <script src="umfcv_bundle.js"></script>
+  <script src="barrons_book.js"></script>
 
   <script>
+    // =========================================================================
+    // 1. DATABASE, BARRON'S & FIREBASE CLOUD SYNC ENGINE
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+  "apiKey": "AIzaSyBOnfWu3XiJN8CCpKv2TTXlCkWCAxg6V8c",
+  "authDomain": "grile-umfcv-2026.firebaseapp.com",
+  "projectId": "grile-umfcv-2026",
+  "storageBucket": "grile-umfcv-2026.firebasestorage.app",
+  "messagingSenderId": "410429051889",
+  "appId": "1:410429051889:web:d17b5ab60594b270e86a50"
+};
+
     const DB = window.UMFCV_DB || { chapters: [], questions: [] };
+    const BARRONS = window.BARRONS_BOOK || { chapters: [] };
     const CHAPTER_MAP = new Map(DB.chapters.map(c => [c.id, c]));
+    const BARRONS_MAP = new Map(BARRONS.chapters.map(c => [c.id, c]));
 
     const ALL_OPTS = ['a', 'b', 'c', 'd', 'e'];
     const CAUSE_EFFECT_LABELS = {
@@ -1102,54 +964,182 @@
       e: 'Ambele afirmații sunt false.'
     };
 
-    const STATS_KEY = 'umfcv_2026_platform_stats_v1';
-    let userStats = loadUserStats();
+    const STATS_KEY = 'umfcv_2026_platform_stats_v2';
+    const LEGACY_STATS_KEY = 'umfcv_2026_platform_stats_v1';
 
-    function loadUserStats() {
+    function defaultStats() {
+      return {
+        tests: [],        // completed test history
+        qStats: {},       // qid -> { attempts, perfect, lastPts }
+        capProgress: {},  // chId -> { lastIdx }
+        favs: [],         // array of qids
+        notes: {},        // qid -> string
+        bestStreak: 0,
+        updatedAt: Date.now()
+      };
+    }
+
+    function loadLocalStats() {
       try {
-        const raw = localStorage.getItem(STATS_KEY);
-        if (raw) return JSON.parse(raw);
+        const raw = localStorage.getItem(STATS_KEY) || localStorage.getItem(LEGACY_STATS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...defaultStats(), ...parsed };
+        }
       } catch (_) {}
-      return { tests: [], qStats: {} };
+      return defaultStats();
+    }
+
+    let userStats = loadLocalStats();
+    let fbAuth = null, fbDb = null, currentUser = null, cloudSaveTimer = null;
+
+    function mergeStats(localS, cloudS) {
+      if (!cloudS) return localS;
+      const merged = defaultStats();
+      // Merge qStats keeping higher attempts & newest lastPts
+      const allQids = new Set([...Object.keys(localS.qStats || {}), ...Object.keys(cloudS.qStats || {})]);
+      for (const id of allQids) {
+        const l = localS.qStats?.[id];
+        const c = cloudS.qStats?.[id];
+        if (l && c) {
+          merged.qStats[id] = (c.attempts >= l.attempts) ? { ...c } : { ...l };
+        } else {
+          merged.qStats[id] = { ...(c || l) };
+        }
+      }
+      // Merge favorites (union)
+      merged.favs = [...new Set([...(localS.favs || []), ...(cloudS.favs || [])])];
+      // Merge notes
+      merged.notes = { ...(cloudS.notes || {}), ...(localS.notes || {}) };
+      // Merge capProgress (keep furthest index)
+      const allChs = new Set([...Object.keys(localS.capProgress || {}), ...Object.keys(cloudS.capProgress || {})]);
+      for (const ch of allChs) {
+        const li = localS.capProgress?.[ch]?.lastIdx || 0;
+        const ci = cloudS.capProgress?.[ch]?.lastIdx || 0;
+        merged.capProgress[ch] = { lastIdx: Math.max(li, ci) };
+      }
+      // Merge tests deduplicated by date+totalQ+pts
+      const seenT = new Set();
+      const combinedT = [...(cloudS.tests || []), ...(localS.tests || [])].filter(t => {
+        const k = `${t.date}|${t.totalQ}|${t.pts}`;
+        if (seenT.has(k)) return false;
+        seenT.add(k); return true;
+      }).slice(0, 80);
+      merged.tests = combinedT;
+      merged.bestStreak = Math.max(localS.bestStreak || 0, cloudS.bestStreak || 0);
+      merged.updatedAt = Date.now();
+      return merged;
     }
 
     function saveUserStats() {
+      userStats.updatedAt = Date.now();
       try { localStorage.setItem(STATS_KEY, JSON.stringify(userStats)); } catch (_) {}
+      scheduleCloudSync();
     }
 
-    // Modern Subtle Audio Feedback
+    function scheduleCloudSync() {
+      if (!currentUser || !fbDb) return;
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(pushStatsToCloud, 1100);
+    }
+
+    async function pushStatsToCloud() {
+      if (!currentUser || !fbDb) return;
+      try {
+        const cleanDoc = JSON.parse(JSON.stringify(userStats));
+        await fbDb.collection('users').doc(currentUser.uid).set(cleanDoc);
+        const lbl = document.getElementById('authLastSyncLabel');
+        if (lbl) lbl.textContent = `Ultima sincronizare: ${new Date().toLocaleTimeString('ro-RO')}`;
+      } catch (err) {
+        console.warn('Firestore sync error:', err);
+      }
+    }
+
+    function initFirebase() {
+      if (!window.firebase || !FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey) return;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+
+        fbAuth.onAuthStateChanged(async (user) => {
+          currentUser = user;
+          updateAuthUI();
+          if (user && fbDb) {
+            try {
+              const snap = await fbDb.collection('users').doc(user.uid).get();
+              if (snap.exists) {
+                userStats = mergeStats(userStats, snap.data());
+                try { localStorage.setItem(STATS_KEY, JSON.stringify(userStats)); } catch (_) {}
+              }
+              await pushStatsToCloud();
+              refreshAllViewsData();
+            } catch (e) {
+              console.warn('Cloud load error:', e);
+            }
+          }
+        });
+      } catch (e) {
+        console.warn('Firebase init skipped:', e);
+      }
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById('authHeaderBtn');
+      const outP = document.getElementById('authSignedOutPanel');
+      const inP = document.getElementById('authSignedInPanel');
+      if (currentUser) {
+        const shortName = currentUser.displayName ? currentUser.displayName.split(' ')[0] : currentUser.email.split('@')[0];
+        btn.textContent = `☁️ ${shortName}`;
+        btn.classList.add('cloud-ok');
+        outP.style.display = 'none';
+        inP.style.display = 'block';
+        document.getElementById('authUserEmailLabel').textContent = currentUser.email;
+      } else {
+        btn.textContent = '👤 Cont Cloud';
+        btn.classList.remove('cloud-ok');
+        outP.style.display = 'block';
+        inP.style.display = 'none';
+      }
+    }
+
+    // =========================================================================
+    // 2. AUDIO, NORMALIZATION & EXACT UMFCV GRADING ENGINE
+    // =========================================================================
     const sfx = {
-      enabled: true,
-      ctx: null,
+      enabled: true, ctx: null,
       init() {
         if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
           this.ctx = new (window.AudioContext || window.webkitAudioContext)();
         }
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       },
-      tone(freq, dur = 0.05, vol = 0.04, type = 'sine') {
+      tone(freq, dur = 0.048, vol = 0.04, type = 'sine') {
         if (!this.enabled) return;
         this.init();
         if (!this.ctx) return;
         const now = this.ctx.currentTime;
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        g.gain.setValueAtTime(vol, now);
-        g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
         osc.connect(g).connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + dur + 0.01);
+        osc.start(now); osc.stop(now + dur + 0.01);
       },
-      clickOn() { this.tone(520, 0.045, 0.045, 'triangle'); },
-      clickOff() { this.tone(320, 0.04, 0.03, 'sine'); },
-      nav() { this.tone(420, 0.03, 0.025, 'sine'); },
-      ok() { this.tone(587, 0.09, 0.05, 'triangle'); setTimeout(() => this.tone(880, 0.14, 0.05, 'triangle'), 75); },
-      err() { this.tone(240, 0.12, 0.05, 'sawtooth'); }
+      clickOn() { this.tone(520, 0.042, 0.042, 'triangle'); },
+      clickOff() { this.tone(320, 0.038, 0.028, 'sine'); },
+      nav() { this.tone(420, 0.028, 0.024, 'sine'); },
+      ok() { this.tone(587, 0.08, 0.048, 'triangle'); setTimeout(() => this.tone(880, 0.13, 0.048, 'triangle'), 70); },
+      err() { this.tone(240, 0.12, 0.048, 'sawtooth'); }
     };
 
-    // Exact UMFCV Grading Engine (Zero Rounding, Exact 2 Decimals)
+    function normRo(s) {
+      return (s || '').toLowerCase()
+        .replace(/<[^>]+>/g, ' ')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[şș]/g, 's').replace(/[ţț]/g, 't');
+    }
+
     function gradeQuestion(q, selSet) {
       const correctSet = new Set(q.ans);
       const marked = selSet.size;
@@ -1161,21 +1151,17 @@
         if (isMarked === isCorrect) concordances++;
         optDetails[opt] = { isMarked, isCorrect, isConcordant: isMarked === isCorrect };
       }
-
       let points = 0, annulled = false, reason = '';
       if (q.type === 'CS') {
         if (concordances === 5) { points = 5; reason = '5/5 concordanțe · 1 × 5p'; }
         else { points = 0; reason = `${concordances}/5 concordanțe → 0p (CS cere 5/5)`; }
       } else {
         if (marked === 0 || marked === 1 || marked === 5) {
-          points = 0; annulled = true;
-          reason = `Anulată (${marked} variante marcate) → 0p`;
+          points = 0; annulled = true; reason = `Anulată (${marked} variante marcate) → 0p`;
         } else {
-          points = concordances;
-          reason = `${concordances}/5 concordanțe · 0.2 × ${concordances} × 5p`;
+          points = concordances; reason = `${concordances}/5 concordanțe · 0.2 × ${concordances} × 5p`;
         }
       }
-
       return { points, concordances, marked, annulled, perfect: points === 5, partial: points > 0 && points < 5, optDetails, reason };
     }
 
@@ -1183,25 +1169,41 @@
       if (maxPoints <= 0) return { formatted: '1.00', numeric: 1.0 };
       const obt = BigInt(Math.round(pointsObtained * 100));
       const max = BigInt(Math.round(maxPoints * 100));
-      const hundredths = 100n + (900n * obt) / max;
-      return {
-        formatted: `${hundredths / 100n}.${String(hundredths % 100n).padStart(2, '0')}`,
-        numeric: Number(hundredths) / 100
-      };
+      const h = 100n + (900n * obt) / max;
+      return { formatted: `${h / 100n}.${String(h % 100n).padStart(2, '0')}`, numeric: Number(h) / 100 };
     }
 
-    // Builder State
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function escapeHtml(s) {
+      return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // =========================================================================
+    // 3. BUILDER & GLOBAL KEYWORD SEARCH
+    // =========================================================================
     const builderState = {
       activeDisc: 'bio',
+      masteryDisc: 'bio',
       selectedChapters: new Set(DB.chapters.map(c => c.id)),
-      chapterCaps: {}
+      chapterCaps: {},
+      keywordMatches: []
     };
 
     function getFilteredPool(chIds, filterType) {
       const set = new Set(chIds);
+      const favSet = new Set(userStats.favs || []);
       let pool = DB.questions.filter(q => set.has(q.chId));
       if (filterType === 'unseen') pool = pool.filter(q => !userStats.qStats[q.id]);
       else if (filterType === 'mistakes') pool = pool.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5);
+      else if (filterType === 'favs') pool = pool.filter(q => favSet.has(q.id));
       return pool;
     }
 
@@ -1215,10 +1217,10 @@
         const checked = builderState.selectedChapters.has(ch.id);
         const capVal = builderState.chapterCaps[ch.id] ?? '';
         const chQs = DB.questions.filter(q => q.chId === ch.id);
-        let seen = 0, miss = 0;
+        let perf = 0, miss = 0;
         for (const q of chQs) {
           const st = userStats.qStats[q.id];
-          if (st) { seen++; if (st.lastPts < 5) miss++; }
+          if (st) { if (st.lastPts === 5) perf++; else miss++; }
         }
         return `
           <div class="chap-item ${checked ? 'checked' : ''}">
@@ -1227,95 +1229,151 @@
               <div>
                 <div class="chap-name">${ch.name}</div>
                 <div class="chap-meta">
-                  ${ch.total} grile (${ch.cs} CS* · ${ch.cm} CM)
-                  ${seen > 0 ? `· ${seen} făcute${miss > 0 ? ` · <span style="color:var(--err)">${miss} gr.</span>` : ''}` : ''}
+                  ${ch.total} (${ch.cs} CS* · ${ch.cm} CM)
+                  ${(perf + miss) > 0 ? `· <span style="color:var(--ok)">${perf}✓</span>${miss ? ` · <span style="color:var(--err)">${miss}✗</span>` : ''}` : ''}
                 </div>
               </div>
             </label>
             <input type="number" min="1" max="${ch.total}" class="chap-cap-input"
-                   data-cap="${ch.id}" value="${capVal}" placeholder="Max"
-                   title="Limită maximă de grile din acest capitol (lasă gol pentru auto)" />
+                   data-cap="${ch.id}" value="${capVal}" placeholder="Max" title="Limită maximă din capitol" />
           </div>
         `;
       }).join('');
-
       updatePoolSummary();
     }
 
     function updatePoolSummary() {
       const filterType = document.getElementById('selPoolFilter').value;
       const pool = getFilteredPool([...builderState.selectedChapters], filterType);
-
       const bioCS = pool.filter(q => q.subj === 'bio' && q.type === 'CS').length;
       const bioCM = pool.filter(q => q.subj === 'bio' && q.type === 'CM').length;
       const chemCS = pool.filter(q => q.subj === 'chem' && q.type === 'CS').length;
       const chemCM = pool.filter(q => q.subj === 'chem' && q.type === 'CM').length;
-
-      const reqBioCS = Math.max(0, parseInt(document.getElementById('inpBioCS').value, 10) || 0);
-      const reqBioCM = Math.max(0, parseInt(document.getElementById('inpBioCM').value, 10) || 0);
-      const reqChemCS = Math.max(0, parseInt(document.getElementById('inpChemCS').value, 10) || 0);
-      const reqChemCM = Math.max(0, parseInt(document.getElementById('inpChemCM').value, 10) || 0);
-      const reqTotal = reqBioCS + reqBioCM + reqChemCS + reqChemCM;
+      const req = (parseInt(document.getElementById('inpBioCS').value, 10) || 0)
+                + (parseInt(document.getElementById('inpBioCM').value, 10) || 0)
+                + (parseInt(document.getElementById('inpChemCS').value, 10) || 0)
+                + (parseInt(document.getElementById('inpChemCM').value, 10) || 0);
 
       document.getElementById('poolSummaryBox').innerHTML = `
-        <div>Disponibil în capitolele bifate:</div>
-        <div>• Biologie: <strong>${bioCS}</strong> CS* · <strong>${bioCM}</strong> CM (total ${bioCS + bioCM})</div>
-        <div>• Chimie: <strong>${chemCS}</strong> CS* · <strong>${chemCM}</strong> CM (total ${chemCS + chemCM})</div>
-        <div style="margin-top: 4px; border-top: 1px solid var(--border); padding-top: 4px;">
-          Solicitat pentru test: <strong>${reqTotal} grile</strong> (${reqTotal * 5} puncte maxim)
+        <div>Disponibil în selecția curentă:</div>
+        <div>• Biologie: <strong>${bioCS}</strong> CS* · <strong>${bioCM}</strong> CM</div>
+        <div>• Chimie: <strong>${chemCS}</strong> CS* · <strong>${chemCM}</strong> CM</div>
+        <div style="margin-top:3px; border-top:1px solid var(--border); padding-top:3px;">
+          Solicitat: <strong>${req} grile</strong> (${req * 5}p maxim)
         </div>
       `;
-      document.getElementById('generateTestBtn').disabled = reqTotal === 0 || pool.length === 0;
+      document.getElementById('generateTestBtn').disabled = req === 0 || pool.length === 0;
     }
 
-    function shuffle(arr) {
-      const a = [...arr];
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
-      }
-      return a;
-    }
-
-    function sampleQuestions(pool, count, filterType, chapterCaps, usedCountsByChap) {
+    function sampleQuestions(pool, count, filterType, chapterCaps, usedByChap) {
       if (count <= 0 || pool.length === 0) return [];
-      let orderedPool;
+      let ordered;
       if (filterType === 'smart') {
-        const mistakes = shuffle(pool.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5));
+        const miss = shuffle(pool.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5));
         const unseen = shuffle(pool.filter(q => !userStats.qStats[q.id]));
         const rest = shuffle(pool.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts === 5));
-        orderedPool = [...mistakes, ...unseen, ...rest];
+        ordered = [...miss, ...unseen, ...rest];
       } else {
-        const byChap = new Map();
+        const byCh = new Map();
         for (const q of shuffle(pool)) {
-          if (!byChap.has(q.chId)) byChap.set(q.chId, []);
-          byChap.get(q.chId).push(q);
+          if (!byCh.has(q.chId)) byCh.set(q.chId, []);
+          byCh.get(q.chId).push(q);
         }
-        const chapIds = shuffle([...byChap.keys()]);
-        orderedPool = [];
-        let progress = true;
-        while (progress) {
-          progress = false;
-          for (const cid of chapIds) {
-            const arr = byChap.get(cid);
-            if (arr.length > 0) { orderedPool.push(arr.pop()); progress = true; }
+        const ids = shuffle([...byCh.keys()]);
+        ordered = [];
+        let more = true;
+        while (more) {
+          more = false;
+          for (const cid of ids) {
+            if (byCh.get(cid).length > 0) { ordered.push(byCh.get(cid).pop()); more = true; }
           }
         }
       }
-
       const picked = [];
-      for (const q of orderedPool) {
+      for (const q of ordered) {
         if (picked.length >= count) break;
         const cap = parseInt(chapterCaps[q.chId], 10);
-        const already = usedCountsByChap[q.chId] || 0;
-        if (!isNaN(cap) && cap > 0 && already >= cap) continue;
+        const used = usedByChap[q.chId] || 0;
+        if (!isNaN(cap) && cap > 0 && used >= cap) continue;
         picked.push(q);
-        usedCountsByChap[q.chId] = already + 1;
+        usedByChap[q.chId] = used + 1;
       }
       return picked;
     }
 
-    // Active Test Solver
+    // =========================================================================
+    // 4. CAP-COADĂ (CHAPTER MASTERY HUB)
+    // =========================================================================
+    let pendingChunkChId = null;
+
+    function renderMasteryGrid() {
+      const grid = document.getElementById('masteryGrid');
+      const list = DB.chapters.filter(c => c.subj === builderState.masteryDisc);
+      document.getElementById('masteryBioTab').className = `disc-pill ${builderState.masteryDisc === 'bio' ? 'active-bio' : ''}`;
+      document.getElementById('masteryChemTab').className = `disc-pill ${builderState.masteryDisc === 'chem' ? 'active-chem' : ''}`;
+
+      grid.innerHTML = list.map(ch => {
+        const qs = DB.questions.filter(q => q.chId === ch.id);
+        let mastered = 0, missed = 0;
+        for (const q of qs) {
+          const st = userStats.qStats[q.id];
+          if (st) { if (st.lastPts === 5) mastered++; else missed++; }
+        }
+        const pct = Math.round((mastered / qs.length) * 100);
+        const savedIdx = userStats.capProgress?.[ch.id]?.lastIdx || 0;
+        const hasResume = savedIdx > 0 && savedIdx < qs.length;
+
+        return `
+          <div class="mastery-card">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+              <div>
+                <div style="font-weight:700; font-size:0.94rem; line-height:1.3;">${ch.name}</div>
+                <div style="font-family:var(--mono); font-size:0.71rem; color:var(--text-2); margin-top:2px;">
+                  ${qs.length} grile (${ch.cs} CS* · ${ch.cm} CM)
+                </div>
+              </div>
+              <span class="badge ${pct === 100 ? 'badge-bio' : 'badge-cm'}">${pct}%</span>
+            </div>
+
+            <div>
+              <div class="progress-bar-bg"><div class="progress-bar-fg" style="width:${pct}%"></div></div>
+              <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-2); margin-top:4px;">
+                <span>Stăpânite 5p: <strong>${mastered}/${qs.length}</strong></span>
+                <span style="color:${missed > 0 ? 'var(--err)' : 'var(--text-3)'};">Greșite: ${missed}</span>
+              </div>
+            </div>
+
+            <div class="mastery-actions">
+              <button class="btn-prim" style="flex:1; font-size:0.78rem; padding:0.46rem 0.65rem;" data-cap-start="${ch.id}">
+                ${hasResume ? `▶ Continuă (#${savedIdx + 1})` : `▶ Începe (1 → ${qs.length})`}
+              </button>
+              <button class="btn-sec" style="font-size:0.78rem; padding:0.46rem 0.65rem;" data-cap-chunk="${ch.id}" title="Alege calup (ex. 1–30) sau filtru">📦 Calup</button>
+              ${ch.subj === 'bio' ? `<button class="btn-sec" style="font-size:0.78rem; padding:0.46rem 0.65rem;" data-open-barrons="${ch.id}" title="Citește capitolul în Barron's">📖</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function launchCapCoada(chId, startIdx = 0, customList = null) {
+      const ch = CHAPTER_MAP.get(chId);
+      const qs = customList || DB.questions.filter(q => q.chId === chId);
+      startNewTest(qs, {
+        mode: 'study',
+        kind: 'cap_coada',
+        capChId: chId,
+        isFullChapter: !customList,
+        capTitle: ch ? ch.name : chId,
+        order: 'seq',
+        blindMode: false,
+        timerLimitMin: 0,
+        initialIdx: Math.min(startIdx, Math.max(0, qs.length - 1))
+      });
+    }
+
+    // =========================================================================
+    // 5. ACTIVE TEST SOLVER (FOCUS + LIST + COUNTDOWN + MARATHON + BARRON'S)
+    // =========================================================================
     let activeTest = null;
     let timerInterval = null;
 
@@ -1326,29 +1384,69 @@
       }
 
       activeTest = {
-        questions, config, idx: 0, answers: {}, checkedInStudy: new Set(),
-        flagged: new Set(), submitted: false, elapsedSec: 0, paused: false
+        questions,
+        config, // { mode, kind ('exam'|'study'|'cap_coada'|'marathon'), capChId, blindMode, timerLimitMin }
+        idx: config.initialIdx || 0,
+        listView: false,
+        answers: {},
+        strikes: {},
+        checkedInStudy: new Set(),
+        flagged: new Set(),
+        openNotes: new Set(),
+        submitted: false,
+        elapsedSec: 0,
+        remainingSec: (config.timerLimitMin || 0) * 60,
+        paused: false,
+        streak: 0
       };
 
       document.getElementById('noActiveTestMsg').style.display = 'none';
       document.getElementById('activeTestContainer').style.display = 'block';
       document.getElementById('resultsDashboard').style.display = 'none';
       document.getElementById('finishTestBtn').style.display = 'inline-flex';
-      document.getElementById('activeModeBadge').textContent =
-        config.mode === 'study' ? '📖 Mod Antrenament' : '🎯 Simulare Examen';
+
+      const badge = document.getElementById('activeModeBadge');
+      if (config.kind === 'cap_coada') badge.textContent = `📚 Cap-Coadă: ${config.capTitle}`;
+      else if (config.kind === 'marathon') badge.textContent = '🔥 Maraton Fără Greșeală';
+      else if (config.mode === 'study') badge.textContent = '📖 Mod Antrenament';
+      else badge.textContent = config.timerLimitMin ? `🎯 Simulare (${config.timerLimitMin}m)` : '🎯 Simulare Examen';
+
+      document.getElementById('liveStreakBadge').style.display = config.kind === 'marathon' ? 'inline-flex' : 'none';
+      document.getElementById('liveStreakBadge').textContent = '🔥 Streak: 0';
+      document.getElementById('toggleListModeBtn').classList.remove('active');
 
       switchView('solverView');
       renderSolver();
 
       if (timerInterval) clearInterval(timerInterval);
+      updateTimerDisplay();
       timerInterval = setInterval(() => {
-        if (activeTest && !activeTest.paused && !activeTest.submitted) {
-          activeTest.elapsedSec++;
-          document.getElementById('timerText').textContent = formatTime(activeTest.elapsedSec);
+        if (!activeTest || activeTest.paused || activeTest.submitted) return;
+        activeTest.elapsedSec++;
+        if (activeTest.config.timerLimitMin > 0) {
+          activeTest.remainingSec = Math.max(0, activeTest.remainingSec - 1);
+          if (activeTest.remainingSec === 0) {
+            alert('⏱️ Timpul alocat simulării a expirat! Lucrarea va fi corectată acum.');
+            finishActiveTest(true);
+            return;
+          }
         }
+        updateTimerDisplay();
       }, 1000);
-      document.getElementById('timerText').textContent = '00:00:00';
       sfx.ok();
+    }
+
+    function updateTimerDisplay() {
+      if (!activeTest) return;
+      const tb = document.getElementById('timerBtn');
+      const tt = document.getElementById('timerText');
+      if (activeTest.config.timerLimitMin > 0) {
+        tt.textContent = formatTime(activeTest.remainingSec);
+        tb.classList.toggle('urgent', activeTest.remainingSec <= 900 && !activeTest.submitted);
+      } else {
+        tt.textContent = formatTime(activeTest.elapsedSec);
+        tb.classList.remove('urgent');
+      }
     }
 
     function getSelSet(qid) {
@@ -1356,108 +1454,126 @@
       return activeTest.answers[qid];
     }
 
-    function renderSolver() {
-      if (!activeTest) return;
-      const q = activeTest.questions[activeTest.idx];
-      const num = activeTest.idx + 1;
+    function getStrikeSet(qid) {
+      if (!activeTest.strikes[qid]) activeTest.strikes[qid] = new Set();
+      return activeTest.strikes[qid];
+    }
+
+    function renderSingleQuestionCard(q, qIdx) {
+      const num = qIdx + 1;
       const sel = getSelSet(q.id);
+      const strk = getStrikeSet(q.id);
       const isCS = q.type === 'CS';
       const isRevealed = activeTest.submitted || activeTest.checkedInStudy.has(q.id);
       const grade = isRevealed ? gradeQuestion(q, sel) : null;
-
-      // Header
-      document.getElementById('stageQNum').innerHTML = `${isCS ? '<span style="color:var(--primary)">*</span> ' : ''}${num}.`;
-      const typeBadge = document.getElementById('stageTypeBadge');
-      typeBadge.className = `badge ${isCS ? 'badge-cs' : 'badge-cm'}`;
-      typeBadge.textContent = isCS ? '* Complement simplu (1 răspuns)' : 'Complement multiplu (2–4 răspunsuri)';
-
-      const subjBadge = document.getElementById('stageSubjBadge');
-      subjBadge.className = `badge ${q.subj === 'bio' ? 'badge-bio' : 'badge-chem'}`;
-      subjBadge.textContent = q.subj === 'bio' ? 'Biologie' : 'Chimie Organică';
-
       const ch = CHAPTER_MAP.get(q.chId);
-      document.getElementById('stageChapName').textContent =
-        (activeTest.config.blindMode && !isRevealed) ? 'Capitol ascuns (Mod Orb)' : `${ch ? ch.name : ''} · #${q.num}`;
+      const isFav = (userStats.favs || []).includes(q.id);
+      const noteText = userStats.notes?.[q.id] || '';
+      const noteOpen = activeTest.openNotes.has(q.id) || (noteText.length > 0 && isRevealed);
 
-      document.getElementById('flagQBtn').classList.toggle('active', activeTest.flagged.has(q.id));
-
-      // Digital Stem Text
-      document.getElementById('stageStemText').innerHTML = q.q;
-
-      // Chemical Compound Image ONLY if q.diag exists!
-      const compFrame = document.getElementById('compoundFrame');
-      const compImg = document.getElementById('compoundImg');
-      if (q.diag) {
-        compImg.src = q.diag;
-        compFrame.classList.add('visible');
-        compFrame.classList.toggle('opt-diag-mode', !!q.optDiag);
-      } else {
-        compFrame.classList.remove('visible', 'opt-diag-mode');
-        compImg.removeAttribute('src');
-      }
-
-      // Study/Review Banner
-      const fb = document.getElementById('studyFeedbackBanner');
-      if (grade) {
-        fb.style.display = 'flex';
-        fb.style.background = grade.perfect ? 'var(--ok-soft)' : grade.partial ? 'var(--warn-soft)' : 'var(--err-soft)';
-        fb.style.border = `1px solid ${grade.perfect ? 'var(--ok)' : grade.partial ? 'var(--warn)' : 'var(--err)'}`;
-        fb.innerHTML = `
+      const fbHtml = grade ? `
+        <div class="feedback-banner" style="background:${grade.perfect ? 'var(--ok-soft)' : grade.partial ? 'var(--warn-soft)' : 'var(--err-soft)'}; border:1px solid ${grade.perfect ? 'var(--ok)' : grade.partial ? 'var(--warn)' : 'var(--err)'};">
           <div><strong>${grade.points} / 5 puncte</strong> · ${grade.reason}</div>
-          <div style="font-family:var(--mono); font-weight:700;">Barem oficial: ${q.ans.map(x => x.toUpperCase()).join(', ')}</div>
-        `;
-      } else {
-        fb.style.display = 'none';
-      }
+          <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+            <span style="font-family:var(--mono); font-weight:700;">Barem: ${q.ans.map(x => x.toUpperCase()).join(', ')}</span>
+            ${q.subj === 'bio' ? `<button type="button" class="btn-prim" style="padding:0.32rem 0.7rem; font-size:0.76rem;" data-barrons-lookup="${q.id}">📖 Vezi în Barron's</button>` : ''}
+          </div>
+        </div>
+      ` : '';
 
-      // Digital Clickable Options a-e
-      const stack = document.getElementById('optionsStack');
       const isCompact = !!q.optDiag;
-      stack.className = `options-stack ${isCompact ? 'compact-ae' : ''}`;
-
-      stack.innerHTML = ALL_OPTS.map(opt => {
+      const optsHtml = ALL_OPTS.map(opt => {
         const isSel = sel.has(opt);
+        const isStrk = strk.has(opt);
         let cls = isSel ? 'selected' : '';
-        let statusTag = '';
+        if (isStrk && !isRevealed) cls += ' struck';
+        let tag = '';
         if (grade) {
           const d = grade.optDetails[opt];
-          if (d.isMarked && d.isCorrect) {
-            cls = 'rev-hit';
-            statusTag = '<span class="opt-status-tag" style="color:var(--ok);">✓ Corect</span>';
-          } else if (!d.isMarked && d.isCorrect) {
-            cls = 'rev-miss';
-            statusTag = '<span class="opt-status-tag" style="color:var(--warn);">Omis</span>';
-          } else if (d.isMarked && !d.isCorrect) {
-            cls = 'rev-wrong';
-            statusTag = '<span class="opt-status-tag" style="color:var(--err);">✗ Greșit</span>';
-          } else {
-            cls = '';
-          }
+          if (d.isMarked && d.isCorrect) { cls = 'rev-hit'; tag = '<span style="font-family:var(--mono);font-size:0.7rem;font-weight:700;color:var(--ok);">✓ Corect</span>'; }
+          else if (!d.isMarked && d.isCorrect) { cls = 'rev-miss'; tag = '<span style="font-family:var(--mono);font-size:0.7rem;font-weight:700;color:var(--warn);">Omis</span>'; }
+          else if (d.isMarked && !d.isCorrect) { cls = 'rev-wrong'; tag = '<span style="font-family:var(--mono);font-size:0.7rem;font-weight:700;color:var(--err);">✗ Greșit</span>'; }
+          else cls = '';
         }
-
         if (isCompact) {
-          return `<button type="button" class="opt-card ${cls}" data-opt="${opt}" ${isRevealed ? 'disabled' : ''}>
+          return `<button type="button" class="opt-card ${cls}" data-qid="${q.id}" data-opt="${opt}" ${isRevealed ? 'disabled' : ''}>
             <span class="opt-letter-circle">${opt.toUpperCase()}</span>
           </button>`;
         }
-
-        const optHtml = q.ce ? CAUSE_EFFECT_LABELS[opt] : (q.o && q.o[opt] ? q.o[opt] : opt.toUpperCase());
+        const optText = q.ce ? CAUSE_EFFECT_LABELS[opt] : (q.o && q.o[opt] ? q.o[opt] : opt.toUpperCase());
         return `
-          <button type="button" class="opt-card ${cls}" data-opt="${opt}" ${isRevealed ? 'disabled' : ''}>
-            <span class="opt-letter-circle">${opt}</span>
-            <span class="opt-card-text">${optHtml}</span>
-            ${statusTag}
-          </button>
+          <div class="opt-row-wrap">
+            <button type="button" class="opt-card ${cls}" data-qid="${q.id}" data-opt="${opt}" ${isRevealed ? 'disabled' : ''}>
+              <span class="opt-letter-circle">${opt}</span>
+              <span class="opt-card-text">${optText}</span>
+              ${tag}
+            </button>
+            ${!isRevealed ? `<button type="button" class="strike-mini-btn ${isStrk ? 'active' : ''}" data-strike-qid="${q.id}" data-strike-opt="${opt}" title="Taie varianta eliminată">✕</button>` : ''}
+          </div>
         `;
       }).join('');
 
-      document.getElementById('studyCheckBtn').style.display =
-        (activeTest.config.mode === 'study' && !isRevealed) ? 'inline-flex' : 'none';
-      document.getElementById('prevQBtn').disabled = activeTest.idx === 0;
-      document.getElementById('nextQBtn').textContent =
-        activeTest.idx === activeTest.questions.length - 1
-          ? (activeTest.submitted ? 'Final listă' : 'Finalizează Testul →')
-          : 'Următoarea →';
+      const showStudyCheck = (activeTest.config.mode === 'study' || activeTest.config.kind === 'marathon') && !isRevealed;
+
+      return `
+        <article class="q-stage-card" id="qcard_${qIdx}">
+          <div class="q-stage-header">
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <span class="q-num-pill">${isCS ? '<span style="color:var(--primary)">*</span> ' : ''}${num}.</span>
+              <span class="badge ${isCS ? 'badge-cs' : 'badge-cm'}">${isCS ? '* Simplu (1)' : 'Multiplu (2–4)'}</span>
+              <span class="badge ${q.subj === 'bio' ? 'badge-bio' : 'badge-chem'}">${q.subj === 'bio' ? 'Biologie' : 'Chimie'}</span>
+              <span style="font-size:0.78rem; color:var(--text-2);">${(activeTest.config.blindMode && !isRevealed) ? 'Capitol ascuns' : `${ch ? ch.name : ''} · #${q.num}`}</span>
+            </div>
+            <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+              ${q.subj === 'bio' && (isRevealed || activeTest.config.mode === 'study') ? `<button type="button" class="icon-btn" data-barrons-lookup="${q.id}" title="Caută pasajul exact în Barron's">📖 Barron's</button>` : ''}
+              <button type="button" class="icon-btn ${isFav ? 'active' : ''}" data-fav-qid="${q.id}" title="Salvează la favorite">${isFav ? '⭐' : '☆'}</button>
+              <button type="button" class="icon-btn ${noteText ? 'active' : ''}" data-note-toggle="${q.id}" title="Notiță personală">📝</button>
+              <button type="button" class="icon-btn ${activeTest.flagged.has(q.id) ? 'active' : ''}" data-flag-qid="${q.id}" title="Marchează pentru revizuire">🚩</button>
+            </div>
+          </div>
+
+          <div class="q-stem-text">${q.q}</div>
+          ${q.diag ? `<div class="compound-frame"><img src="${q.diag}" alt="Structură chimică" /></div>` : ''}
+          ${fbHtml}
+          <div class="options-stack ${isCompact ? 'compact-ae' : ''}">${optsHtml}</div>
+
+          <div class="note-box-area ${noteOpen ? 'open' : ''}">
+            <div style="font-size:0.72rem; font-weight:700; color:var(--text-2); margin-bottom:4px;">📝 Notița ta personală (salvată în cont):</div>
+            <textarea data-note-input="${q.id}" placeholder="Scrie o regulă, excepție sau pagina din Barron's...">${escapeHtml(noteText)}</textarea>
+          </div>
+
+          ${!activeTest.listView ? `
+            <div class="q-nav-footer" style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; padding-top:0.9rem; border-top:1px solid var(--border); flex-wrap:wrap;">
+              <button type="button" class="btn-sec" id="prevQBtn" ${qIdx === 0 ? 'disabled' : ''}>← Anterioara</button>
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                ${showStudyCheck ? `<button type="button" class="btn-prim" data-check-qid="${q.id}">✓ Verifică (Enter)</button>` : ''}
+                <span style="font-size:0.72rem; color:var(--text-3); font-family:var(--mono);">A–E · ←/→</span>
+              </div>
+              <button type="button" class="btn-prim" id="nextQBtn">
+                ${qIdx === activeTest.questions.length - 1 ? (activeTest.submitted ? 'Final listă' : 'Finalizează →') : 'Următoarea →'}
+              </button>
+            </div>
+          ` : (showStudyCheck ? `<div style="text-align:right; margin-top:0.6rem;"><button type="button" class="btn-prim" data-check-qid="${q.id}">✓ Verifică grila</button></div>` : '')}
+        </article>
+      `;
+    }
+
+    function renderSolver() {
+      if (!activeTest) return;
+      const col = document.getElementById('solverCardsColumn');
+
+      // Save Cap-Coadă resume position automatically (for full sequential chapter sessions)
+      if (activeTest.config.kind === 'cap_coada' && activeTest.config.isFullChapter && activeTest.config.capChId && !activeTest.submitted) {
+        if (!userStats.capProgress) userStats.capProgress = {};
+        userStats.capProgress[activeTest.config.capChId] = { lastIdx: activeTest.idx };
+        saveUserStats();
+      }
+
+      if (activeTest.listView || activeTest.submitted) {
+        col.innerHTML = activeTest.questions.map((q, i) => renderSingleQuestionCard(q, i)).join('');
+      } else {
+        col.innerHTML = renderSingleQuestionCard(activeTest.questions[activeTest.idx], activeTest.idx);
+      }
 
       renderNavigatorDots();
     }
@@ -1465,16 +1581,12 @@
     function renderNavigatorDots() {
       const grid = document.getElementById('qDotsGrid');
       let answeredCount = 0;
-
       grid.innerHTML = activeTest.questions.map((q, i) => {
         const sel = getSelSet(q.id);
         if (sel.size > 0) answeredCount++;
-
         const isRev = activeTest.submitted || activeTest.checkedInStudy.has(q.id);
-        let cls = '';
-        if (i === activeTest.idx) cls += ' current';
+        let cls = (i === activeTest.idx && !activeTest.listView) ? ' current' : '';
         if (activeTest.flagged.has(q.id)) cls += ' flagged';
-
         if (isRev) {
           const g = gradeQuestion(q, sel);
           cls += g.perfect ? ' st-ok' : g.partial ? ' st-part' : ' st-err';
@@ -1482,39 +1594,57 @@
           const warn = (q.type === 'CM' && (sel.size === 1 || sel.size === 5)) || (q.type === 'CS' && sel.size > 1);
           cls += warn ? ' warn-sel' : ' answered';
         }
-
         return `<button type="button" class="q-dot ${cls}" data-jump="${i}">${q.type === 'CS' ? '*' : ''}${i + 1}</button>`;
       }).join('');
-
       document.getElementById('progressLabel').textContent = `Completate: ${answeredCount} / ${activeTest.questions.length}`;
       document.getElementById('navCountRatio').textContent = `${answeredCount}/${activeTest.questions.length}`;
     }
 
-    function toggleCurrentOption(opt) {
+    function recordSingleQuestionStat(q, pts) {
+      const prev = userStats.qStats[q.id] || { attempts: 0, perfect: 0, lastPts: 0 };
+      prev.attempts++;
+      if (pts === 5) prev.perfect++;
+      prev.lastPts = pts;
+      userStats.qStats[q.id] = prev;
+      saveUserStats();
+    }
+
+    function checkQuestionInStudyOrMarathon(qid) {
       if (!activeTest) return;
-      const q = activeTest.questions[activeTest.idx];
-      if (activeTest.submitted || activeTest.checkedInStudy.has(q.id)) return;
-      const sel = getSelSet(q.id);
-      if (sel.has(opt)) { sel.delete(opt); sfx.clickOff(); }
-      else { sel.add(opt); sfx.clickOn(); }
+      const q = activeTest.questions.find(x => x.id === qid);
+      if (!q || activeTest.checkedInStudy.has(qid)) return;
+      activeTest.checkedInStudy.add(qid);
+      const g = gradeQuestion(q, getSelSet(qid));
+      recordSingleQuestionStat(q, g.points);
+
+      if (activeTest.config.kind === 'marathon') {
+        if (g.perfect) {
+          activeTest.streak++;
+          document.getElementById('liveStreakBadge').textContent = `🔥 Streak: ${activeTest.streak}`;
+          if (activeTest.streak > (userStats.bestStreak || 0)) {
+            userStats.bestStreak = activeTest.streak;
+            saveUserStats();
+          }
+          sfx.ok();
+        } else {
+          sfx.err();
+          renderSolver();
+          setTimeout(() => {
+            alert(`🔥 Maraton încheiat! Ai obținut un streak de ${activeTest.streak} grile perfecte la rând (Record personal: ${userStats.bestStreak || 0}).`);
+          }, 120);
+          return;
+        }
+      } else {
+        if (g.perfect) sfx.ok(); else sfx.err();
+      }
       renderSolver();
     }
 
-    function checkCurrentInStudyMode() {
-      if (!activeTest || activeTest.config.mode !== 'study') return;
-      const q = activeTest.questions[activeTest.idx];
-      if (activeTest.checkedInStudy.has(q.id)) return;
-      activeTest.checkedInStudy.add(q.id);
-      const g = gradeQuestion(q, getSelSet(q.id));
-      if (g.perfect) sfx.ok(); else sfx.err();
-      renderSolver();
-    }
-
-    function finishActiveTest() {
+    function finishActiveTest(force = false) {
       if (!activeTest || activeTest.submitted) return;
       const totalQ = activeTest.questions.length;
       const unanswered = activeTest.questions.filter(q => getSelSet(q.id).size === 0).length;
-      if (unanswered > 0 && !confirm(`Mai ai ${unanswered} întrebări nemarcate (0 puncte). Finalizezi testul și calculezi nota oficială UMFCV?`)) return;
+      if (!force && unanswered > 0 && !confirm(`Mai ai ${unanswered} întrebări nemarcate (0p). Finalizezi și calculezi nota oficială UMFCV?`)) return;
 
       activeTest.submitted = true;
       activeTest.paused = true;
@@ -1529,7 +1659,6 @@
         totalPts += g.points;
         totalConc += g.concordances;
         if (g.perfect) perf++; else if (g.partial) part++; else zero++;
-
         if (q.subj === 'bio') { bioPts += g.points; bioMax += 5; }
         else { chemPts += g.points; chemMax += 5; }
 
@@ -1540,20 +1669,25 @@
         const entry = chapAgg.get(q.chId);
         entry.n++; entry.pts += g.points; entry.max += 5;
 
-        const prev = userStats.qStats[q.id] || { attempts: 0, perfect: 0, lastPts: 0 };
-        prev.attempts++;
-        if (g.perfect) prev.perfect++;
-        prev.lastPts = g.points;
-        userStats.qStats[q.id] = prev;
+        if (!activeTest.checkedInStudy.has(q.id)) {
+          const prev = userStats.qStats[q.id] || { attempts: 0, perfect: 0, lastPts: 0 };
+          prev.attempts++;
+          if (g.perfect) prev.perfect++;
+          prev.lastPts = g.points;
+          userStats.qStats[q.id] = prev;
+        }
       }
 
       const finalGrade = computeTruncatedGrade(totalPts, maxPts);
+      const modeLabel = activeTest.config.kind === 'cap_coada' ? `Cap-Coadă (${activeTest.config.capTitle})`
+        : activeTest.config.kind === 'marathon' ? `Maraton (Streak ${activeTest.streak})`
+        : activeTest.config.mode === 'study' ? 'Antrenament' : 'Simulare Examen';
+
       userStats.tests.unshift({
         date: new Date().toLocaleString('ro-RO'),
-        mode: activeTest.config.mode === 'study' ? 'Antrenament' : 'Simulare Examen',
-        totalQ, pts: totalPts, maxPts, grade: finalGrade.formatted, sec: activeTest.elapsedSec
+        mode: modeLabel, totalQ, pts: totalPts, maxPts, grade: finalGrade.formatted, sec: activeTest.elapsedSec
       });
-      if (userStats.tests.length > 60) userStats.tests.length = 60;
+      if (userStats.tests.length > 80) userStats.tests.length = 80;
       saveUserStats();
 
       document.getElementById('resGradeBig').textContent = finalGrade.formatted;
@@ -1576,140 +1710,287 @@
       document.getElementById('finishTestBtn').style.display = 'none';
       sfx.ok();
       renderSolver();
-      renderHistoryView();
-      renderChaptersGrid();
+      refreshAllViewsData();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Export PDF (Text-first + compound diagrams only where needed!)
-    function exportCurrentTestAsPdf() {
-      if (!activeTest) return;
-      const includeKey = confirm('Dorești să incluzi și Baremul Oficial la finalul PDF-ului printabil? (OK = Da, Cancel = Doar grilele)');
-      const pc = document.getElementById('printContainer');
-      const header = `
-        <div style="text-align:center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 16px;">
-          <h2>UMFCV Craiova 2026 — Test Generat (${activeTest.questions.length} grile · ${activeTest.questions.length * 5}p)</h2>
-          <p style="font-size: 12px;">Generat la ${new Date().toLocaleString('ro-RO')} · Întrebările cu * sunt Complement Simplu</p>
-        </div>
-      `;
-      const body = activeTest.questions.map((q, i) => `
-        <div class="print-q-block">
-          <div><strong>${q.type === 'CS' ? '* ' : ''}${i + 1}.</strong> ${q.q}</div>
-          ${q.diag ? `<img src="${q.diag}" />` : ''}
-          ${q.ce
-            ? `<div class="print-opts">a) A+A (cauză-efect) | b) A+A (fără) | c) A+F | d) F+A | e) F+F</div>`
-            : (!q.optDiag && q.o ? `<div class="print-opts">${ALL_OPTS.map(k => `<div>${k}) ${q.o[k]}</div>`).join('')}</div>` : '')
+    // =========================================================================
+    // 6. BARRON'S READER & CONTEXTUAL QUESTION-TO-TEXTBOOK LOOKUP
+    // =========================================================================
+    const RO_STOPWORDS = new Set([
+      'care','dintre','urmatoarele','urmatorul','urmatoarea','variante','varianta','afirmatii','afirmatia',
+      'enunturi','enuntul','sunt','este','adevarate','adevarat','corecte','corect','incorecte','incorect',
+      'false','fals','despre','referitor','privire','pentru','prin','fata','nivelul','nivel','poate','pot',
+      'afirma','spune','alegeti','identificati','selectati','precizati','numai','doar','atat','cat','sau',
+      'dar','insa','daca','cand','unde','cum','fara','intre','peste','sub','din','spre','catre','asupra',
+      'acesta','aceasta','acestea','acestora','unui','unei','unor','celor','prin','este','fost','fiind',
+      'reprezinta','prezinta','contin','contine','formeaza','asigura','determina','rolul','parte','tipuri'
+    ]);
+
+    let barronsCurChId = BARRONS.chapters[0]?.id || 'bio_01';
+    let barronsFontPx = 17;
+
+    function extractMedicalKeywords(q) {
+      const correctTexts = q.o ? q.ans.map(k => q.o[k] || '').join(' ') : '';
+      const raw = `${q.q} ${correctTexts}`;
+      const words = normRo(raw).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !RO_STOPWORDS.has(w));
+      // Deduplicate keeping longest / most specific biological terms first
+      const uniq = [...new Set(words)].sort((a, b) => b.length - a.length);
+      return uniq.slice(0, 8);
+    }
+
+    function highlightTerms(text, terms) {
+      let safe = escapeHtml(text);
+      if (!terms || terms.length === 0) return safe;
+      // Highlight matching prefixes/stems (diacritic-friendly)
+      const stems = terms.map(t => t.slice(0, Math.max(4, t.length - 1))).filter(Boolean);
+      if (stems.length === 0) return safe;
+      // Token-based highlight preserving exact original Romanian diacritics!
+      return safe.replace(/[A-Za-zĂÂÎȘȚăâîșț]{4,}/g, (word) => {
+        const nw = normRo(word);
+        for (const st of stems) {
+          if (nw.startsWith(st)) return `<mark class="hl">${word}</mark>`;
+        }
+        return word;
+      });
+    }
+
+    function openBarronsLookupForQuestion(qid) {
+      const q = DB.questions.find(x => x.id === qid);
+      if (!q) return;
+      const bCh = BARRONS_MAP.get(q.chId);
+      const terms = extractMedicalKeywords(q);
+
+      document.getElementById('drawerTitle').textContent = `📖 Barron's · ${bCh ? bCh.name : 'Manual'}`;
+      document.getElementById('drawerSub').textContent = `Termeni căutați: ${terms.slice(0, 5).join(', ')}`;
+
+      const hits = [];
+      const searchChapters = bCh ? [bCh] : BARRONS.chapters;
+      for (const ch of searchChapters) {
+        for (const pg of ch.pages) {
+          const paras = pg.t.split(/\n\n+/);
+          for (const para of paras) {
+            if (para.length < 45) continue;
+            const np = normRo(para);
+            let score = 0;
+            const matched = [];
+            for (const term of terms) {
+              const stem = term.slice(0, Math.max(4, term.length - 1));
+              if (np.includes(stem)) {
+                score += (term.length >= 7 ? 3 : 2);
+                matched.push(term);
+              }
+            }
+            if (score >= 2) {
+              hits.push({ chId: ch.id, chName: ch.name, page: pg.p, para, score, matched });
+            }
           }
+        }
+      }
+
+      hits.sort((a, b) => b.score - a.score);
+      const top = hits.slice(0, 6);
+      const body = document.getElementById('barronsDrawerBody');
+
+      if (top.length === 0) {
+        body.innerHTML = `
+          <div class="barrons-hit-card">
+            <p style="font-size:0.88rem; color:var(--text-2);">Nu am găsit un pasaj automat exact, dar poți deschide direct capitolul în manual:</p>
+            <button class="btn-prim" style="margin-top:0.75rem;" onclick="jumpToBarronsPage('${q.chId}', null)">Deschide capitolul în Manual Barron's →</button>
+          </div>
+        `;
+      } else {
+        body.innerHTML = top.map(h => `
+          <div class="barrons-hit-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+              <span class="barrons-page-badge" style="margin:0;">Barron's · Pagina ${h.page}</span>
+              <button class="icon-btn" style="padding:0.2rem 0.55rem; font-size:0.72rem;" onclick="jumpToBarronsPage('${h.chId}', ${h.page})">Deschide pagina →</button>
+            </div>
+            <div style="font-family:var(--serif); font-size:0.98rem; line-height:1.65;">${highlightTerms(h.para, terms)}</div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('barronsDrawerBackdrop').classList.add('open');
+      document.getElementById('barronsDrawer').classList.add('open');
+      sfx.nav();
+    }
+
+    function closeBarronsDrawer() {
+      document.getElementById('barronsDrawerBackdrop').classList.remove('open');
+      document.getElementById('barronsDrawer').classList.remove('open');
+    }
+
+    window.jumpToBarronsPage = function(chId, pageNum) {
+      closeBarronsDrawer();
+      barronsCurChId = chId;
+      switchView('barronsView');
+      renderBarronsChapter(chId);
+      if (pageNum) {
+        setTimeout(() => {
+          document.getElementById(`bp_${pageNum}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+      }
+    };
+
+    function renderBarronsToc() {
+      const toc = document.getElementById('barronsTocList');
+      toc.innerHTML = BARRONS.chapters.map(ch => `
+        <button type="button" class="toc-item ${ch.id === barronsCurChId ? 'active' : ''}" data-bch="${ch.id}">
+          <span>${ch.name}</span>
+          <span class="toc-pages">p.${ch.pStart}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderBarronsChapter(chId) {
+      barronsCurChId = chId;
+      renderBarronsToc();
+      const ch = BARRONS_MAP.get(chId);
+      if (!ch) return;
+      document.getElementById('barronsClearSearchBtn').style.display = 'none';
+      document.getElementById('barronsCurrentTitle').textContent = ch.name;
+      document.getElementById('barronsCurrentMeta').textContent = `Paginile ${ch.pStart}–${ch.pEnd} din Barron's (${ch.pages.length} pagini)`;
+      const pBtn = document.getElementById('barronsPracticeChapterBtn');
+      if (CHAPTER_MAP.has(chId)) {
+        pBtn.style.display = 'inline-flex';
+        pBtn.onclick = () => launchCapCoada(chId, userStats.capProgress?.[chId]?.lastIdx || 0);
+      } else {
+        pBtn.style.display = 'none';
+      }
+
+      const body = document.getElementById('barronsReaderBody');
+      body.style.fontSize = `${barronsFontPx}px`;
+      body.innerHTML = ch.pages.map(pg => `
+        <div class="barrons-page-card" id="bp_${pg.p}">
+          <span class="barrons-page-badge">Pagina ${pg.p}</span>
+          ${pg.t.split(/\n\n+/).map(p => `<p class="barrons-para">${escapeHtml(p)}</p>`).join('')}
         </div>
       `).join('');
+    }
 
-      const keyHtml = includeKey ? `
-        <div style="page-break-before: always;">
-          <h3 style="margin-bottom: 10px;">Barem Oficial de Corectare</h3>
-          <div style="columns: 4; font-family: monospace; font-size: 12px; line-height: 1.8;">
-            ${activeTest.questions.map((q, i) => `<div><strong>${q.type === 'CS' ? '*' : ''}${i + 1}.</strong> ${q.ans.join(', ')}</div>`).join('')}
+    function searchBarronsFullBook(query) {
+      const nq = normRo(query).trim();
+      if (nq.length < 3) { renderBarronsChapter(barronsCurChId); return; }
+      const terms = nq.split(/\s+/).filter(Boolean);
+      const results = [];
+      for (const ch of BARRONS.chapters) {
+        for (const pg of ch.pages) {
+          for (const para of pg.t.split(/\n\n+/)) {
+            const np = normRo(para);
+            if (terms.every(t => np.includes(t))) {
+              results.push({ chId: ch.id, chName: ch.name, page: pg.p, para });
+              if (results.length >= 60) break;
+            }
+          }
+          if (results.length >= 60) break;
+        }
+        if (results.length >= 60) break;
+      }
+
+      document.getElementById('barronsClearSearchBtn').style.display = 'inline-flex';
+      document.getElementById('barronsPracticeChapterBtn').style.display = 'none';
+      document.getElementById('barronsCurrentTitle').textContent = `Rezultate căutare: „${query}”`;
+      document.getElementById('barronsCurrentMeta').textContent = `${results.length}${results.length >= 60 ? '+' : ''} pasaje găsite în Barron's`;
+
+      const body = document.getElementById('barronsReaderBody');
+      body.innerHTML = results.length === 0
+        ? '<p style="padding:2rem; text-align:center; color:var(--text-2);">Niciun pasaj găsit pentru acest termen.</p>'
+        : results.map(r => `
+          <div class="barrons-hit-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+              <span style="font-size:0.78rem; font-weight:700; color:var(--primary);">${r.chName} · p.${r.page}</span>
+              <button class="icon-btn" style="padding:0.2rem 0.55rem; font-size:0.72rem;" onclick="jumpToBarronsPage('${r.chId}', ${r.page})">Deschide pagina →</button>
+            </div>
+            <div style="font-family:var(--serif); line-height:1.65;">${highlightTerms(r.para, terms)}</div>
           </div>
-        </div>
-      ` : '';
-
-      pc.innerHTML = header + body + keyHtml;
-      setTimeout(() => window.print(), 200);
+        `).join('');
     }
 
-    // Export Individual HTML (Text-first + compound diagrams only where needed!)
-    function exportCurrentTestAsHtml() {
-      if (!activeTest) return;
-      const exportedQs = activeTest.questions.map(q => ({
-        id: q.id, subj: q.subj, ch: CHAPTER_MAP.get(q.chId)?.name || '', num: q.num,
-        type: q.type, ans: q.ans, q: q.q, o: q.o, ce: q.ce || 0, diag: q.diag || null, optDiag: q.optDiag || 0
-      }));
-      const docHtml = `<!DOCTYPE html>
-<html lang="ro"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Test UMFCV 2026 (${exportedQs.length} grile)</title>
-<style>
-body{font-family:system-ui,sans-serif;background:#F4F6FA;color:#0F172A;max-width:880px;margin:0 auto;padding:22px 14px 80px;line-height:1.55;}
-.card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:18px 20px;margin-bottom:14px;}
-.stem{font-weight:600;font-size:16px;margin:6px 0 10px;}
-img{max-width:100%;max-height:320px;display:block;margin:10px auto;border:1px solid #E2E8F0;border-radius:8px;padding:6px;background:#fff;}
-.opts{display:flex;flex-direction:column;gap:7px;}
-.opts.compact{flex-direction:row;flex-wrap:wrap;}
-.opt{text-align:left;padding:10px 14px;border:1.5px solid #CBD5E1;border-radius:10px;background:#F8FAFC;cursor:pointer;font-size:14.5px;}
-.opt.sel{background:rgba(79,70,229,.12);border-color:#4F46E5;font-weight:600;}
-.opt.ok{background:rgba(16,185,129,.14);border-color:#10B981;}
-.opt.err{background:rgba(239,68,68,.12);border-color:#EF4444;}
-.opt.miss{background:rgba(245,158,11,.14);border-color:#F59E0B;border-style:dashed;}
-.cta{background:#4F46E5;color:#fff;border:none;padding:14px 24px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;width:100%;}
-</style></head><body>
-<h1>Test Exportat UMFCV 2026 (${exportedQs.length} grile · ${exportedQs.length * 5}p)</h1>
-<p style="color:#475569;font-size:14px;">Întrebările cu <strong>*</strong> sunt Complement Simplu. Test 100% autonom (inclusiv toate structurile chimice 2D).</p>
-<div id="res" class="card" style="display:none;text-align:center;"></div>
-<div id="list"></div>
-<button class="cta" id="finBtn">Finalizează &amp; Calculează Nota Oficială</button>
-<script>
-const QS = ${JSON.stringify(exportedQs).replace(/<\//g, '<\\/')};
-const CE = ${JSON.stringify(CAUSE_EFFECT_LABELS)};
-const SEL = {}; let DONE = false;
-function grade(q, s){
-  const c = new Set(q.ans); let conc = 0;
-  ['a','b','c','d','e'].forEach(o=>{ if(s.has(o)===c.has(o)) conc++; });
-  if(q.type==='CS') return {pts: conc===5?5:0, conc};
-  if(s.size===0||s.size===1||s.size===5) return {pts:0, conc};
-  return {pts:conc, conc};
-}
-function nota(obt, max){ const h = 100n + (900n*BigInt(obt*100))/BigInt(max*100); return (h/100n)+'.'+String(h%100n).padStart(2,'0'); }
-function render(){
-  document.getElementById('list').innerHTML = QS.map((q,i)=>{
-    const s = SEL[q.id] || (SEL[q.id]=new Set());
-    const g = DONE ? grade(q,s) : null;
-    return '<div class="card"><div style="font-size:12px;color:#64748B;">'+q.ch+(g?(' · <b>'+g.pts+'/5p</b> (Barem: '+q.ans.join(', ').toUpperCase()+')'):'')+'</div>'+
-      '<div class="stem">'+(q.type==='CS'?'* ':'')+(i+1)+'. '+q.q+'</div>'+
-      (q.diag?'<img src="'+q.diag+'" />':'')+
-      '<div class="opts '+(q.optDiag?'compact':'')+'">'+['a','b','c','d','e'].map(o=>{
-        let cl = s.has(o)?'sel':'';
-        if(DONE){ const ic=q.ans.includes(o), im=s.has(o); cl = im&&ic?'ok':!im&&ic?'miss':im&&!ic?'err':''; }
-        const txt = q.optDiag ? o.toUpperCase() : (o+') '+(q.ce ? CE[o] : (q.o && q.o[o] ? q.o[o] : '')));
-        return '<button class="opt '+cl+'" onclick="tog(\\''+q.id+'\\',\\''+o+'\\')">'+txt+'</button>';
-      }).join('')+'</div></div>';
-  }).join('');
-}
-window.tog = function(id,o){ if(DONE) return; const s=SEL[id]; if(s.has(o)) s.delete(o); else s.add(o); render(); };
-document.getElementById('finBtn').onclick = function(){
-  DONE = true; let pts=0; QS.forEach(q=>{ pts += grade(q, SEL[q.id]||new Set()).pts; });
-  const max = QS.length*5;
-  const r = document.getElementById('res'); r.style.display='block';
-  r.innerHTML = '<h2>Nota Finală (fără rotunjire): '+nota(pts,max)+'</h2><p>Punctaj: '+pts+' / '+max+' p</p>';
-  this.style.display='none'; render(); window.scrollTo(0,0);
-};
-render();
-<\/script></body></html>`;
-
-      const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Test_UMFCV_2026_${exportedQs.length}grile.html`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    // History View
+    // =========================================================================
+    // 7. ANALYTICS, GRADE CHART, WEAK CHAPTERS & EXPORT
+    // =========================================================================
     function renderHistoryView() {
-      const tests = userStats.tests;
+      const tests = userStats.tests || [];
       document.getElementById('histTotalTests').textContent = tests.length;
       document.getElementById('histAvgGrade').textContent = tests.length > 0
         ? (tests.reduce((s, t) => s + parseFloat(t.grade), 0) / tests.length).toFixed(2)
         : '—';
 
-      const seenEntries = Object.values(userStats.qStats);
-      const mistakesCount = seenEntries.filter(x => x.lastPts < 5).length;
-      document.getElementById('histUniqueSeen').textContent = `${seenEntries.length} / ${DB.questions.length}`;
-      document.getElementById('histMistakesCount').textContent = mistakesCount;
-      document.getElementById('mistakesPresetSub').textContent =
-        mistakesCount > 0 ? `${mistakesCount} grile disponibile de recapitulat` : 'Încă nu ai grile greșite salvate';
+      const entries = Object.values(userStats.qStats || {});
+      const mastered = entries.filter(x => x.lastPts === 5).length;
+      const mistakes = entries.filter(x => x.lastPts < 5).length;
 
-      const tbody = document.getElementById('historyTableBody');
-      tbody.innerHTML = tests.length === 0
-        ? '<tr><td colspan="6" style="text-align:center;color:var(--text-2);padding:1.5rem;">Nu ai finalizat niciun test încă.</td></tr>'
+      document.getElementById('histMastered').textContent = `${mastered} / ${DB.questions.length}`;
+      document.getElementById('histMistakesCount').textContent = mistakes;
+      document.getElementById('histBestStreak').textContent = `🔥 ${userStats.bestStreak || 0}`;
+      document.getElementById('marathonRecordSub').textContent = `Streak continuu · Record: ${userStats.bestStreak || 0}`;
+      document.getElementById('mistakesPresetSub').textContent = mistakes > 0 ? `${mistakes} grile în coada de greșeli` : 'Nicio grilă în coadă';
+      document.getElementById('favsPresetSub').textContent = `${(userStats.favs || []).length} grile salvate la favorite`;
+
+      // SVG Grade Evolution Chart (last 15 tests chronological)
+      const chartBox = document.getElementById('gradeChartContainer');
+      const recent = tests.slice(0, 15).reverse();
+      if (recent.length < 2) {
+        chartBox.innerHTML = '<div style="padding:2.4rem 1rem; text-align:center; color:var(--text-2); font-size:0.84rem;">Finalizează cel puțin 2 teste pentru a vedea graficul evoluției notelor tale.</div>';
+      } else {
+        const W = 520, H = 165, pad = 28;
+        const pts = recent.map((t, i) => {
+          const x = pad + (i / (recent.length - 1)) * (W - pad * 2);
+          const g = Math.max(1, Math.min(10, parseFloat(t.grade) || 1));
+          const y = H - pad - ((g - 1) / 9) * (H - pad * 2);
+          return { x, y, g: t.grade };
+        });
+        const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        chartBox.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
+            <line x1="${pad}" y1="${pad}" x2="${W-pad}" y2="${pad}" stroke="var(--border)" stroke-dasharray="4" />
+            <line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="var(--border)" stroke-dasharray="4" />
+            <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="var(--border)" />
+            <text x="4" y="${pad+4}" fill="var(--text-3)" font-size="10" font-family="monospace">10</text>
+            <text x="8" y="${H/2+4}" fill="var(--text-3)" font-size="10" font-family="monospace">5.5</text>
+            <text x="8" y="${H-pad+4}" fill="var(--text-3)" font-size="10" font-family="monospace">1</text>
+            <polyline fill="none" stroke="var(--primary)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+            ${pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--surface)" stroke="var(--primary)" stroke-width="2.5"><title>Nota ${p.g}</title></circle>
+              <text x="${p.x}" y="${p.y - 8}" text-anchor="middle" fill="var(--text-2)" font-size="9.5" font-family="monospace">${p.g}</text>`).join('')}
+          </svg>
+        `;
+      }
+
+      // Per-chapter stats & weakest chapters
+      const chStats = DB.chapters.map(ch => {
+        const qs = DB.questions.filter(q => q.chId === ch.id);
+        let seen = 0, perf = 0, miss = 0;
+        for (const q of qs) {
+          const st = userStats.qStats[q.id];
+          if (st) { seen++; if (st.lastPts === 5) perf++; else miss++; }
+        }
+        return { ch, seen, perf, miss, acc: seen > 0 ? Math.round((perf / seen) * 100) : null };
+      });
+
+      const weakest = chStats.filter(x => x.seen >= 3 && x.acc < 100).sort((a, b) => a.acc - b.acc).slice(0, 4);
+      const weakEl = document.getElementById('weakChaptersList');
+      if (weakest.length === 0) {
+        weakEl.innerHTML = '<div style="font-size:0.82rem; color:var(--text-2);">Rezolvă mai multe grile pentru a identifica automat capitolele slabe.</div>';
+        document.getElementById('trainWeakestBtn').disabled = true;
+      } else {
+        document.getElementById('trainWeakestBtn').disabled = false;
+        document.getElementById('trainWeakestBtn').onclick = () => {
+          const ids = new Set(weakest.map(w => w.ch.id));
+          const pool = DB.questions.filter(q => ids.has(q.chId));
+          const list = shuffle(pool).slice(0, 30);
+          startNewTest(list, { mode: 'study', kind: 'study', order: 'fullmix', blindMode: false, timerLimitMin: 0 });
+        };
+        weakEl.innerHTML = weakest.map(w => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0.7rem; border-radius:9px; background:var(--surface-2); border:1px solid var(--border); font-size:0.81rem;">
+            <span><strong>${w.ch.name}</strong> <span style="color:var(--text-3);">(${w.miss} gr.)</span></span>
+            <span style="font-family:var(--mono); font-weight:700; color:var(--err);">${w.acc}%</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('historyTableBody').innerHTML = tests.length === 0
+        ? '<tr><td colspan="6" style="text-align:center;color:var(--text-2);padding:1.4rem;">Nu ai finalizat niciun test încă.</td></tr>'
         : tests.map(t => `
           <tr>
             <td>${t.date}</td><td>${t.mode}</td><td>${t.totalQ}</td>
@@ -1719,31 +2000,84 @@ render();
           </tr>
         `).join('');
 
-      document.getElementById('chapterStatsTableBody').innerHTML = DB.chapters.map(ch => {
-        const qs = DB.questions.filter(q => q.chId === ch.id);
-        let seen = 0, perf = 0, miss = 0;
-        for (const q of qs) {
-          const st = userStats.qStats[q.id];
-          if (st) { seen++; if (st.lastPts === 5) perf++; else miss++; }
-        }
-        const acc = seen > 0 ? `${Math.round((perf / seen) * 100)}%` : '—';
-        return `
-          <tr>
-            <td>${ch.subj === 'bio' ? 'Biologie' : 'Chimie'}</td>
-            <td>${ch.name}</td>
-            <td>${seen} / ${ch.total}</td>
-            <td style="color:${miss > 0 ? 'var(--err)' : 'var(--text-2)'};font-weight:${miss > 0 ? 700 : 400};">${miss}</td>
-            <td style="font-family:var(--mono);">${acc}</td>
-          </tr>
-        `;
-      }).join('');
+      document.getElementById('chapterStatsTableBody').innerHTML = chStats.map(x => `
+        <tr>
+          <td>${x.ch.subj === 'bio' ? 'Biologie' : 'Chimie'}</td>
+          <td>${x.ch.name}</td>
+          <td>${x.perf} / ${x.ch.total}</td>
+          <td style="color:${x.miss > 0 ? 'var(--err)' : 'var(--text-2)'}; font-weight:${x.miss > 0 ? 700 : 400};">${x.miss}</td>
+          <td style="font-family:var(--mono);">${x.acc !== null ? x.acc + '%' : '—'}</td>
+        </tr>
+      `).join('');
     }
 
-    // Navigation & Events
+    function exportCurrentTestAsPdf() {
+      if (!activeTest) return;
+      const includeKey = confirm('Include și Baremul Oficial la finalul PDF-ului? (OK = Da, Cancel = Doar grilele)');
+      const pc = document.getElementById('printContainer');
+      const header = `<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;">
+        <h2>UMFCV Craiova 2026 — Test (${activeTest.questions.length} grile · ${activeTest.questions.length * 5}p)</h2></div>`;
+      const body = activeTest.questions.map((q, i) => `
+        <div class="print-q-block">
+          <div><strong>${q.type === 'CS' ? '* ' : ''}${i + 1}.</strong> ${q.q}</div>
+          ${q.diag ? `<img src="${q.diag}" />` : ''}
+          ${q.ce ? '<div class="print-opts">a) A+A (cauză-efect) | b) A+A (fără) | c) A+F | d) F+A | e) F+F</div>'
+            : (!q.optDiag && q.o ? `<div class="print-opts">${ALL_OPTS.map(k => `<div>${k}) ${q.o[k]}</div>`).join('')}</div>` : '')}
+        </div>
+      `).join('');
+      const key = includeKey ? `<div style="page-break-before:always;"><h3>Barem Oficial</h3>
+        <div style="columns:4;font-family:monospace;font-size:12px;line-height:1.8;">
+        ${activeTest.questions.map((q, i) => `<div><strong>${q.type === 'CS' ? '*' : ''}${i + 1}.</strong> ${q.ans.join(', ')}</div>`).join('')}
+        </div></div>` : '';
+      pc.innerHTML = header + body + key;
+      setTimeout(() => window.print(), 200);
+    }
+
+    function exportCurrentTestAsHtml() {
+      if (!activeTest) return;
+      const exported = activeTest.questions.map(q => ({
+        id: q.id, ch: CHAPTER_MAP.get(q.chId)?.name || '', type: q.type, ans: q.ans,
+        q: q.q, o: q.o, ce: q.ce || 0, diag: q.diag || null, optDiag: q.optDiag || 0
+      }));
+      const doc = `<!DOCTYPE html><html lang="ro"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test UMFCV 2026 (${exported.length} grile)</title>
+<style>body{font-family:system-ui,sans-serif;background:#F4F6FA;color:#0F172A;max-width:860px;margin:0 auto;padding:20px 14px 80px;line-height:1.55;}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:18px;margin-bottom:14px;}.stem{font-weight:600;margin:6px 0 10px;}
+img{max-width:100%;max-height:320px;display:block;margin:10px auto;}.opts{display:flex;flex-direction:column;gap:7px;}.opts.compact{flex-direction:row;flex-wrap:wrap;}
+.opt{text-align:left;padding:10px 14px;border:1.5px solid #CBD5E1;border-radius:10px;background:#F8FAFC;cursor:pointer;}
+.opt.sel{background:rgba(79,70,229,.12);border-color:#4F46E5;font-weight:600;}.opt.ok{background:rgba(16,185,129,.14);border-color:#10B981;}
+.opt.err{background:rgba(239,68,68,.12);border-color:#EF4444;}.opt.miss{background:rgba(245,158,11,.14);border-color:#F59E0B;border-style:dashed;}
+.cta{background:#4F46E5;color:#fff;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;width:100%;}</style></head>
+<body><h1>Test UMFCV 2026 (${exported.length} grile · ${exported.length*5}p)</h1><div id="res" class="card" style="display:none;text-align:center;"></div>
+<div id="list"></div><button class="cta" id="finBtn">Finalizează &amp; Calculează Nota Oficială</button>
+<script>const QS=${JSON.stringify(exported).replace(/<\//g,'<\\/')};const CE=${JSON.stringify(CAUSE_EFFECT_LABELS)};const SEL={};let DONE=false;
+function gr(q,s){const c=new Set(q.ans);let k=0;['a','b','c','d','e'].forEach(o=>{if(s.has(o)===c.has(o))k++;});if(q.type==='CS')return k===5?5:0;if(s.size===0||s.size===1||s.size===5)return 0;return k;}
+function nota(o,m){const h=100n+(900n*BigInt(o*100))/BigInt(m*100);return(h/100n)+'.'+String(h%100n).padStart(2,'0');}
+function ren(){document.getElementById('list').innerHTML=QS.map((q,i)=>{const s=SEL[q.id]||(SEL[q.id]=new Set());const p=DONE?gr(q,s):null;
+return '<div class="card"><div style="font-size:12px;color:#64748B;">'+q.ch+(DONE?' · <b>'+p+'/5p</b> (Barem: '+q.ans.join(', ').toUpperCase()+')':'')+'</div><div class="stem">'+(q.type==='CS'?'* ':'')+(i+1)+'. '+q.q+'</div>'+(q.diag?'<img src="'+q.diag+'" />':'')+'<div class="opts '+(q.optDiag?'compact':'')+'">'+['a','b','c','d','e'].map(o=>{let cl=s.has(o)?'sel':'';if(DONE){const ic=q.ans.includes(o),im=s.has(o);cl=im&&ic?'ok':!im&&ic?'miss':im&&!ic?'err':'';}const tx=q.optDiag?o.toUpperCase():(o+') '+(q.ce?CE[o]:(q.o&&q.o[o]?q.o[o]:'')));return '<button class="opt '+cl+'" onclick="tog(\\''+q.id+'\\',\\''+o+'\\')">'+tx+'</button>';}).join('')+'</div></div>';}).join('');}
+window.tog=function(id,o){if(DONE)return;const s=SEL[id];if(s.has(o))s.delete(o);else s.add(o);ren();};
+document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forEach(q=>{pts+=gr(q,SEL[q.id]||new Set());});const max=QS.length*5;const r=document.getElementById('res');r.style.display='block';r.innerHTML='<h2>Nota Finală (fără rotunjire): '+nota(pts,max)+'</h2><p>Punctaj: '+pts+' / '+max+' p</p>';this.style.display='none';ren();window.scrollTo(0,0);};ren();<\/script></body></html>`;
+      const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `Test_UMFCV_2026_${exported.length}grile.html`; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 8. WIRING & EVENT LISTENERS
+    // =========================================================================
     function switchView(viewId) {
       document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === viewId));
       document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.view === viewId));
       if (viewId === 'historyView') renderHistoryView();
+      if (viewId === 'masteryView') renderMasteryGrid();
+      if (viewId === 'barronsView' && !document.getElementById('barronsReaderBody').innerHTML) renderBarronsChapter(barronsCurChId);
+    }
+
+    function refreshAllViewsData() {
+      renderChaptersGrid();
+      renderMasteryGrid();
+      renderHistoryView();
     }
 
     function formatTime(sec) {
@@ -1753,18 +2087,16 @@ render();
       return `${h}:${m}:${s}`;
     }
 
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => { sfx.nav(); switchView(btn.dataset.view); });
-    });
-
+    document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => { sfx.nav(); switchView(b.dataset.view); }));
     document.getElementById('tabBioBtn').addEventListener('click', () => { builderState.activeDisc = 'bio'; renderChaptersGrid(); });
     document.getElementById('tabChemBtn').addEventListener('click', () => { builderState.activeDisc = 'chem'; renderChaptersGrid(); });
+    document.getElementById('masteryBioTab').addEventListener('click', () => { builderState.masteryDisc = 'bio'; renderMasteryGrid(); });
+    document.getElementById('masteryChemTab').addEventListener('click', () => { builderState.masteryDisc = 'chem'; renderMasteryGrid(); });
 
     document.getElementById('selectAllCurDiscBtn').addEventListener('click', () => {
       DB.chapters.filter(c => c.subj === builderState.activeDisc).forEach(c => builderState.selectedChapters.add(c.id));
       renderChaptersGrid();
     });
-
     document.getElementById('clearAllCurDiscBtn').addEventListener('click', () => {
       DB.chapters.filter(c => c.subj === builderState.activeDisc).forEach(c => builderState.selectedChapters.delete(c.id));
       renderChaptersGrid();
@@ -1773,188 +2105,378 @@ render();
     document.getElementById('chaptersGrid').addEventListener('change', (e) => {
       if (e.target.matches('[data-ch]')) {
         const id = e.target.dataset.ch;
-        if (e.target.checked) builderState.selectedChapters.add(id);
-        else builderState.selectedChapters.delete(id);
+        if (e.target.checked) builderState.selectedChapters.add(id); else builderState.selectedChapters.delete(id);
         e.target.closest('.chap-item').classList.toggle('checked', e.target.checked);
         updatePoolSummary();
       }
     });
-
     document.getElementById('chaptersGrid').addEventListener('input', (e) => {
       if (e.target.matches('[data-cap]')) builderState.chapterCaps[e.target.dataset.cap] = e.target.value;
     });
-
-    ['inpBioCS', 'inpBioCM', 'inpChemCS', 'inpChemCM', 'selPoolFilter'].forEach(id => {
+    ['inpBioCS','inpBioCM','inpChemCS','inpChemCM','selPoolFilter'].forEach(id => {
       document.getElementById(id).addEventListener('input', updatePoolSummary);
       document.getElementById(id).addEventListener('change', updatePoolSummary);
     });
 
+    // Global Keyword Search across all 3,751 questions
+    document.getElementById('globalQSearchInput').addEventListener('input', (e) => {
+      const nq = normRo(e.target.value).trim();
+      const btn = document.getElementById('startKeywordTestBtn');
+      const st = document.getElementById('keywordSearchStatus');
+      if (nq.length < 3) {
+        builderState.keywordMatches = [];
+        btn.textContent = 'Testează grilele găsite (0)';
+        btn.disabled = true; st.textContent = '';
+        return;
+      }
+      const terms = nq.split(/\s+/).filter(Boolean);
+      const found = DB.questions.filter(q => {
+        const hay = normRo(`${q.q} ${q.o ? Object.values(q.o).join(' ') : ''}`);
+        return terms.every(t => hay.includes(t));
+      });
+      builderState.keywordMatches = found;
+      btn.textContent = `Testează grilele găsite (${found.length})`;
+      btn.disabled = found.length === 0;
+      st.textContent = found.length > 0 ? `Găsite ${found.length} grile care conțin „${e.target.value.trim()}”.` : 'Nicio grilă găsită.';
+    });
+
+    document.getElementById('startKeywordTestBtn').addEventListener('click', () => {
+      if (builderState.keywordMatches.length === 0) return;
+      startNewTest(shuffle(builderState.keywordMatches), { mode: 'study', kind: 'study', order: 'fullmix', blindMode: false, timerLimitMin: 0 });
+    });
+
+    // Presets
     document.getElementById('presetOfficialBtn').addEventListener('click', () => {
       DB.chapters.forEach(c => builderState.selectedChapters.add(c.id));
-      document.getElementById('inpBioCS').value = 14;
-      document.getElementById('inpBioCM').value = 66;
-      document.getElementById('inpChemCS').value = 4;
-      document.getElementById('inpChemCM').value = 16;
-      document.getElementById('selOrder').value = 'official';
-      document.getElementById('selMode').value = 'exam';
-      document.getElementById('selPoolFilter').value = 'all';
-      renderChaptersGrid();
-      sfx.nav();
+      document.getElementById('inpBioCS').value = 14; document.getElementById('inpBioCM').value = 66;
+      document.getElementById('inpChemCS').value = 4; document.getElementById('inpChemCM').value = 16;
+      document.getElementById('selMode').value = 'exam'; document.getElementById('selTimerLimit').value = '180';
+      document.getElementById('selOrder').value = 'official'; document.getElementById('selPoolFilter').value = 'all';
+      renderChaptersGrid(); sfx.nav();
     });
-
-    document.getElementById('presetQuick25Btn').addEventListener('click', () => {
-      document.getElementById('inpBioCS').value = 4;
-      document.getElementById('inpBioCM').value = 16;
-      document.getElementById('inpChemCS').value = 1;
-      document.getElementById('inpChemCM').value = 4;
-      updatePoolSummary();
-      sfx.nav();
+    document.getElementById('presetBlitzBtn').addEventListener('click', () => {
+      const pool = getFilteredPool([...builderState.selectedChapters], 'all');
+      startNewTest(shuffle(pool).slice(0, 15), { mode: 'exam', kind: 'exam', order: 'fullmix', blindMode: false, timerLimitMin: 15 });
     });
-
-    document.getElementById('presetBioOnlyBtn').addEventListener('click', () => {
-      document.getElementById('inpBioCS').value = 10;
-      document.getElementById('inpBioCM').value = 40;
-      document.getElementById('inpChemCS').value = 0;
-      document.getElementById('inpChemCM').value = 0;
-      updatePoolSummary();
-      sfx.nav();
+    document.getElementById('presetMarathonBtn').addEventListener('click', () => {
+      const pool = getFilteredPool([...builderState.selectedChapters], 'all');
+      startNewTest(shuffle(pool).slice(0, 120), { mode: 'study', kind: 'marathon', order: 'fullmix', blindMode: false, timerLimitMin: 0 });
     });
-
     document.getElementById('presetMistakesBtn').addEventListener('click', () => {
-      const mistakes = DB.questions.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5);
-      if (mistakes.length === 0) { alert('Nu ai încă grile greșite salvate!'); return; }
-      const bioCS = shuffle(mistakes.filter(q => q.subj === 'bio' && q.type === 'CS'));
-      const bioCM = shuffle(mistakes.filter(q => q.subj === 'bio' && q.type === 'CM'));
-      const chemCS = shuffle(mistakes.filter(q => q.subj === 'chem' && q.type === 'CS'));
-      const chemCM = shuffle(mistakes.filter(q => q.subj === 'chem' && q.type === 'CM'));
-      startNewTest([...bioCS, ...bioCM, ...chemCS, ...chemCM], { mode: 'study', order: 'official', blindMode: false });
+      const list = DB.questions.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5);
+      if (list.length === 0) { alert('Nu ai grile în coada de greșeli!'); return; }
+      startNewTest(shuffle(list), { mode: 'study', kind: 'study', order: 'fullmix', blindMode: false, timerLimitMin: 0 });
+    });
+    document.getElementById('presetFavsBtn').addEventListener('click', () => {
+      const favSet = new Set(userStats.favs || []);
+      const list = DB.questions.filter(q => favSet.has(q.id));
+      if (list.length === 0) { alert('Nu ai nicio grilă salvată cu ☆/⭐ încă!'); return; }
+      startNewTest(shuffle(list), { mode: 'study', kind: 'study', order: 'fullmix', blindMode: false, timerLimitMin: 0 });
     });
 
+    // Generate Custom Test
     document.getElementById('generateTestBtn').addEventListener('click', () => {
       const filterType = document.getElementById('selPoolFilter').value;
       const orderMode = document.getElementById('selOrder').value;
       const mode = document.getElementById('selMode').value;
       const blindMode = document.getElementById('chkBlindMode').checked;
-
-      const reqBioCS = Math.max(0, parseInt(document.getElementById('inpBioCS').value, 10) || 0);
-      const reqBioCM = Math.max(0, parseInt(document.getElementById('inpBioCM').value, 10) || 0);
-      const reqChemCS = Math.max(0, parseInt(document.getElementById('inpChemCS').value, 10) || 0);
-      const reqChemCM = Math.max(0, parseInt(document.getElementById('inpChemCM').value, 10) || 0);
+      const timerLimitMin = parseInt(document.getElementById('selTimerLimit').value, 10) || 0;
 
       const pool = getFilteredPool([...builderState.selectedChapters], filterType);
-      const usedByChap = {};
-
-      const bioCS = sampleQuestions(pool.filter(q => q.subj === 'bio' && q.type === 'CS'), reqBioCS, filterType, builderState.chapterCaps, usedByChap);
-      const bioCM = sampleQuestions(pool.filter(q => q.subj === 'bio' && q.type === 'CM'), reqBioCM, filterType, builderState.chapterCaps, usedByChap);
-      const chemCS = sampleQuestions(pool.filter(q => q.subj === 'chem' && q.type === 'CS'), reqChemCS, filterType, builderState.chapterCaps, usedByChap);
-      const chemCM = sampleQuestions(pool.filter(q => q.subj === 'chem' && q.type === 'CM'), reqChemCM, filterType, builderState.chapterCaps, usedByChap);
+      const used = {};
+      const bioCS = sampleQuestions(pool.filter(q => q.subj === 'bio' && q.type === 'CS'), parseInt(document.getElementById('inpBioCS').value, 10) || 0, filterType, builderState.chapterCaps, used);
+      const bioCM = sampleQuestions(pool.filter(q => q.subj === 'bio' && q.type === 'CM'), parseInt(document.getElementById('inpBioCM').value, 10) || 0, filterType, builderState.chapterCaps, used);
+      const chemCS = sampleQuestions(pool.filter(q => q.subj === 'chem' && q.type === 'CS'), parseInt(document.getElementById('inpChemCS').value, 10) || 0, filterType, builderState.chapterCaps, used);
+      const chemCM = sampleQuestions(pool.filter(q => q.subj === 'chem' && q.type === 'CM'), parseInt(document.getElementById('inpChemCM').value, 10) || 0, filterType, builderState.chapterCaps, used);
 
       let finalList;
       if (orderMode === 'official') finalList = [...shuffle(bioCS), ...shuffle(bioCM), ...shuffle(chemCS), ...shuffle(chemCM)];
       else if (orderMode === 'discipline') finalList = [...shuffle([...bioCS, ...bioCM]), ...shuffle([...chemCS, ...chemCM])];
       else finalList = shuffle([...bioCS, ...bioCM, ...chemCS, ...chemCM]);
 
-      startNewTest(finalList, { mode, order: orderMode, blindMode });
+      startNewTest(finalList, { mode, kind: mode, order: orderMode, blindMode, timerLimitMin });
     });
 
-    document.getElementById('optionsStack').addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-opt]');
-      if (btn) toggleCurrentOption(btn.dataset.opt);
+    // Cap-Coadă Hub Events
+    document.getElementById('masteryGrid').addEventListener('click', (e) => {
+      const startBtn = e.target.closest('[data-cap-start]');
+      if (startBtn) {
+        const chId = startBtn.dataset.capStart;
+        launchCapCoada(chId, userStats.capProgress?.[chId]?.lastIdx || 0);
+        return;
+      }
+      const chunkBtn = e.target.closest('[data-cap-chunk]');
+      if (chunkBtn) {
+        pendingChunkChId = chunkBtn.dataset.capChunk;
+        const ch = CHAPTER_MAP.get(pendingChunkChId);
+        document.getElementById('chunkModalTitle').textContent = `📦 Calup: ${ch.name}`;
+        document.getElementById('chunkModalSub').textContent = `Total în capitol: ${ch.total} grile (${ch.cs} CS* · ${ch.cm} CM)`;
+        document.getElementById('chunkFromInp').value = 1;
+        document.getElementById('chunkToInp').value = Math.min(30, ch.total);
+        document.getElementById('chunkToInp').max = ch.total;
+        document.getElementById('chunkModal').classList.add('open');
+        return;
+      }
+      const barBtn = e.target.closest('[data-open-barrons]');
+      if (barBtn) { jumpToBarronsPage(barBtn.dataset.openBarrons, null); }
+    });
+
+    document.getElementById('closeChunkModalBtn').addEventListener('click', () => document.getElementById('chunkModal').classList.remove('open'));
+    document.getElementById('chunkModal').addEventListener('click', (e) => { if (e.target.id === 'chunkModal') e.currentTarget.classList.remove('open'); });
+    document.getElementById('launchChunkBtn').addEventListener('click', () => {
+      if (!pendingChunkChId) return;
+      const allChQs = DB.questions.filter(q => q.chId === pendingChunkChId);
+      const from = Math.max(1, parseInt(document.getElementById('chunkFromInp').value, 10) || 1);
+      const to = Math.min(allChQs.length, parseInt(document.getElementById('chunkToInp').value, 10) || allChQs.length);
+      const flt = document.getElementById('chunkFilterSel').value;
+      const ord = document.getElementById('chunkOrderSel').value;
+      let slice = allChQs.slice(from - 1, Math.max(from, to));
+      if (flt === 'unseen') slice = slice.filter(q => !userStats.qStats[q.id]);
+      else if (flt === 'mistakes') slice = slice.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5);
+      else if (flt === 'cs') slice = slice.filter(q => q.type === 'CS');
+      else if (flt === 'cm') slice = slice.filter(q => q.type === 'CM');
+      if (ord === 'rand') slice = shuffle(slice);
+      document.getElementById('chunkModal').classList.remove('open');
+      launchCapCoada(pendingChunkChId, 0, slice);
+    });
+
+    // Solver Delegation
+    document.getElementById('solverCardsColumn').addEventListener('click', (e) => {
+      if (!activeTest) return;
+      const optBtn = e.target.closest('.opt-card[data-opt]');
+      if (optBtn) {
+        const qid = optBtn.dataset.qid, opt = optBtn.dataset.opt;
+        if (activeTest.submitted || activeTest.checkedInStudy.has(qid)) return;
+        const sel = getSelSet(qid);
+        if (sel.has(opt)) { sel.delete(opt); sfx.clickOff(); } else { sel.add(opt); sfx.clickOn(); }
+        renderSolver();
+        return;
+      }
+      const strikeBtn = e.target.closest('[data-strike-qid]');
+      if (strikeBtn) {
+        const qid = strikeBtn.dataset.strikeQid, opt = strikeBtn.dataset.strikeOpt;
+        const st = getStrikeSet(qid);
+        if (st.has(opt)) st.delete(opt); else st.add(opt);
+        sfx.clickOff(); renderSolver(); return;
+      }
+      const checkBtn = e.target.closest('[data-check-qid]');
+      if (checkBtn) { checkQuestionInStudyOrMarathon(checkBtn.dataset.checkQid); return; }
+      const barLookup = e.target.closest('[data-barrons-lookup]');
+      if (barLookup) { openBarronsLookupForQuestion(barLookup.dataset.barronsLookup); return; }
+      const favBtn = e.target.closest('[data-fav-qid]');
+      if (favBtn) {
+        const qid = favBtn.dataset.favQid;
+        userStats.favs = userStats.favs || [];
+        const i = userStats.favs.indexOf(qid);
+        if (i >= 0) userStats.favs.splice(i, 1); else userStats.favs.push(qid);
+        saveUserStats(); sfx.nav(); renderSolver(); return;
+      }
+      const noteToggle = e.target.closest('[data-note-toggle]');
+      if (noteToggle) {
+        const qid = noteToggle.dataset.noteToggle;
+        if (activeTest.openNotes.has(qid)) activeTest.openNotes.delete(qid); else activeTest.openNotes.add(qid);
+        renderSolver(); return;
+      }
+      const flagBtn = e.target.closest('[data-flag-qid]');
+      if (flagBtn) {
+        const qid = flagBtn.dataset.flagQid;
+        if (activeTest.flagged.has(qid)) activeTest.flagged.delete(qid); else activeTest.flagged.add(qid);
+        sfx.nav(); renderSolver(); return;
+      }
+      if (e.target.id === 'prevQBtn' && activeTest.idx > 0) { activeTest.idx--; sfx.nav(); renderSolver(); return; }
+      if (e.target.id === 'nextQBtn') {
+        if (activeTest.idx < activeTest.questions.length - 1) { activeTest.idx++; sfx.nav(); renderSolver(); }
+        else if (!activeTest.submitted) finishActiveTest();
+      }
+    });
+
+    // Right-click option to strikethrough
+    document.getElementById('solverCardsColumn').addEventListener('contextmenu', (e) => {
+      const optBtn = e.target.closest('.opt-card[data-opt]');
+      if (!optBtn || !activeTest || activeTest.submitted) return;
+      e.preventDefault();
+      const qid = optBtn.dataset.qid, opt = optBtn.dataset.opt;
+      if (activeTest.checkedInStudy.has(qid)) return;
+      const st = getStrikeSet(qid);
+      if (st.has(opt)) st.delete(opt); else st.add(opt);
+      sfx.clickOff(); renderSolver();
+    });
+
+    // Save personal notes on input
+    document.getElementById('solverCardsColumn').addEventListener('input', (e) => {
+      if (e.target.matches('[data-note-input]')) {
+        const qid = e.target.dataset.noteInput;
+        userStats.notes = userStats.notes || {};
+        const val = e.target.value;
+        if (val.trim()) userStats.notes[qid] = val; else delete userStats.notes[qid];
+        saveUserStats();
+      }
     });
 
     document.getElementById('qDotsGrid').addEventListener('click', (e) => {
       const btn = e.target.closest('[data-jump]');
       if (!btn || !activeTest) return;
-      activeTest.idx = Number(btn.dataset.jump);
+      const idx = Number(btn.dataset.jump);
+      activeTest.idx = idx;
       sfx.nav();
-      renderSolver();
+      if (activeTest.listView || activeTest.submitted) {
+        document.getElementById(`qcard_${idx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        renderSolver();
+      }
     });
 
-    document.getElementById('prevQBtn').addEventListener('click', () => {
-      if (activeTest && activeTest.idx > 0) { activeTest.idx--; sfx.nav(); renderSolver(); }
-    });
-
-    document.getElementById('nextQBtn').addEventListener('click', () => {
+    document.getElementById('toggleListModeBtn').addEventListener('click', (e) => {
       if (!activeTest) return;
-      if (activeTest.idx < activeTest.questions.length - 1) { activeTest.idx++; sfx.nav(); renderSolver(); }
-      else if (!activeTest.submitted) finishActiveTest();
+      activeTest.listView = !activeTest.listView;
+      e.currentTarget.classList.toggle('active', activeTest.listView);
+      sfx.nav(); renderSolver();
     });
 
-    document.getElementById('studyCheckBtn').addEventListener('click', checkCurrentInStudyMode);
-    document.getElementById('finishTestBtn').addEventListener('click', finishActiveTest);
-
-    document.getElementById('flagQBtn').addEventListener('click', () => {
-      if (!activeTest) return;
-      const qid = activeTest.questions[activeTest.idx].id;
-      if (activeTest.flagged.has(qid)) activeTest.flagged.delete(qid);
-      else activeTest.flagged.add(qid);
-      sfx.nav();
-      renderSolver();
-    });
-
+    document.getElementById('finishTestBtn').addEventListener('click', () => finishActiveTest(false));
+    document.getElementById('timerBtn').addEventListener('click', () => { if (activeTest && !activeTest.submitted) activeTest.paused = !activeTest.paused; });
+    document.getElementById('exportPdfBtn').addEventListener('click', exportCurrentTestAsPdf);
+    document.getElementById('exportPdfFromResultBtn').addEventListener('click', exportCurrentTestAsPdf);
+    document.getElementById('exportHtmlBtn').addEventListener('click', exportCurrentTestAsHtml);
     document.getElementById('jumpNextUnansweredBtn').addEventListener('click', () => {
       if (!activeTest) return;
       const len = activeTest.questions.length;
-      for (let step = 1; step <= len; step++) {
-        const i = (activeTest.idx + step) % len;
+      for (let s = 1; s <= len; s++) {
+        const i = (activeTest.idx + s) % len;
         if (getSelSet(activeTest.questions[i].id).size === 0) {
-          activeTest.idx = i; sfx.nav(); renderSolver(); return;
+          activeTest.idx = i; sfx.nav();
+          if (activeTest.listView) document.getElementById(`qcard_${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          else renderSolver();
+          return;
         }
       }
       alert('Toate întrebările au cel puțin o variantă marcată!');
     });
 
-    document.getElementById('timerBtn').addEventListener('click', () => {
-      if (!activeTest || activeTest.submitted) return;
-      activeTest.paused = !activeTest.paused;
-    });
-
-    document.getElementById('exportPdfBtn').addEventListener('click', exportCurrentTestAsPdf);
-    document.getElementById('exportPdfFromResultBtn').addEventListener('click', exportCurrentTestAsPdf);
-    document.getElementById('exportHtmlBtn').addEventListener('click', exportCurrentTestAsHtml);
-
     document.getElementById('retryMistakesFromResultBtn').addEventListener('click', () => {
       if (!activeTest) return;
       const missed = activeTest.questions.filter(q => gradeQuestion(q, getSelSet(q.id)).points < 5);
-      if (missed.length === 0) { alert('Felicitări! Ai avut 5/5 puncte la toate grilele!'); return; }
-      startNewTest(missed, { mode: 'study', order: activeTest.config.order, blindMode: false });
+      if (missed.length === 0) { alert('Felicitări! Ai avut 5/5p la absolut toate grilele din această rundă!'); return; }
+      startNewTest(missed, { ...activeTest.config, mode: 'study', timerLimitMin: 0, initialIdx: 0 });
     });
 
+    // Barron's Reader Events
+    document.getElementById('barronsTocList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-bch]');
+      if (btn) { sfx.nav(); renderBarronsChapter(btn.dataset.bch); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+    document.getElementById('barronsSearchBtn').addEventListener('click', () => searchBarronsFullBook(document.getElementById('barronsSearchInput').value));
+    document.getElementById('barronsSearchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') searchBarronsFullBook(e.target.value); });
+    document.getElementById('barronsClearSearchBtn').addEventListener('click', () => {
+      document.getElementById('barronsSearchInput').value = '';
+      renderBarronsChapter(barronsCurChId);
+    });
+    document.getElementById('barronsFontPlus').addEventListener('click', () => { barronsFontPx = Math.min(24, barronsFontPx + 1.5); document.getElementById('barronsReaderBody').style.fontSize = `${barronsFontPx}px`; });
+    document.getElementById('barronsFontMinus').addEventListener('click', () => { barronsFontPx = Math.max(13, barronsFontPx - 1.5); document.getElementById('barronsReaderBody').style.fontSize = `${barronsFontPx}px`; });
+    document.getElementById('closeBarronsDrawerBtn').addEventListener('click', closeBarronsDrawer);
+    document.getElementById('barronsDrawerBackdrop').addEventListener('click', closeBarronsDrawer);
+
+    // Backup JSON Export/Import & Reset
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(userStats, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `Backup_UMFCV_2026_${new Date().toISOString().slice(0,10)}.json`; a.click();
+      URL.revokeObjectURL(url);
+    });
+    document.getElementById('importBackupBtn').addEventListener('click', () => document.getElementById('importBackupFile').click());
+    document.getElementById('importBackupFile').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          userStats = mergeStats(userStats, imported);
+          saveUserStats(); refreshAllViewsData();
+          alert('Backup importat și combinat cu succes!');
+        } catch (_) { alert('Fișier JSON invalid!'); }
+      };
+      reader.readAsText(f);
+    });
     document.getElementById('clearHistoryBtn').addEventListener('click', () => {
-      if (!confirm('Sigur dorești să ștergi tot istoricul testelor și evidența grilelor greșite?')) return;
-      userStats = { tests: [], qStats: {} };
-      saveUserStats();
-      renderHistoryView();
-      renderChaptersGrid();
+      if (!confirm('Sigur dorești să ștergi tot progresul local (și din cloud dacă ești conectat)?')) return;
+      userStats = defaultStats();
+      saveUserStats(); refreshAllViewsData();
     });
 
+    // Firebase Auth Modal Events
+    document.getElementById('authHeaderBtn').addEventListener('click', () => document.getElementById('authModal').classList.add('open'));
+    document.getElementById('closeAuthModalBtn').addEventListener('click', () => document.getElementById('authModal').classList.remove('open'));
+    document.getElementById('authModal').addEventListener('click', (e) => { if (e.target.id === 'authModal') e.currentTarget.classList.remove('open'); });
+    document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+      if (!fbAuth) { document.getElementById('authErrorMsg').textContent = 'Firebase nu este încă inițializat (verifică conexiunea).'; return; }
+      try {
+        document.getElementById('authErrorMsg').textContent = '';
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await fbAuth.signInWithPopup(provider);
+        document.getElementById('authModal').classList.remove('open');
+      } catch (err) { document.getElementById('authErrorMsg').textContent = err.message; }
+    });
+    document.getElementById('emailLoginBtn').addEventListener('click', async () => {
+      if (!fbAuth) return;
+      try {
+        document.getElementById('authErrorMsg').textContent = '';
+        await fbAuth.signInWithEmailAndPassword(document.getElementById('authEmailInp').value.trim(), document.getElementById('authPassInp').value);
+        document.getElementById('authModal').classList.remove('open');
+      } catch (err) { document.getElementById('authErrorMsg').textContent = err.message; }
+    });
+    document.getElementById('emailRegisterBtn').addEventListener('click', async () => {
+      if (!fbAuth) return;
+      try {
+        document.getElementById('authErrorMsg').textContent = '';
+        await fbAuth.createUserWithEmailAndPassword(document.getElementById('authEmailInp').value.trim(), document.getElementById('authPassInp').value);
+        document.getElementById('authModal').classList.remove('open');
+      } catch (err) { document.getElementById('authErrorMsg').textContent = err.message; }
+    });
+    document.getElementById('forceSyncNowBtn').addEventListener('click', async () => { await pushStatsToCloud(); sfx.ok(); });
+    document.getElementById('signOutBtn').addEventListener('click', async () => { if (fbAuth) await fbAuth.signOut(); document.getElementById('authModal').classList.remove('open'); });
+
+    // Theme & Sound
     document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
       sfx.enabled = !sfx.enabled;
       e.currentTarget.classList.toggle('active', sfx.enabled);
-      e.currentTarget.textContent = sfx.enabled ? '🔊 Sunet' : '🔇 Mut';
+      e.currentTarget.textContent = sfx.enabled ? '🔊' : '🔇';
     });
-
     document.getElementById('themeToggleBtn').addEventListener('click', (e) => {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
-      e.currentTarget.textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+      e.currentTarget.textContent = next === 'dark' ? '☀️' : '🌙';
     });
 
+    // Keyboard Shortcuts
     document.addEventListener('keydown', (e) => {
-      if (!document.getElementById('solverView').classList.contains('active') || !activeTest) return;
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (!document.getElementById('solverView').classList.contains('active') || !activeTest || activeTest.listView) return;
+      if (['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return;
+      const q = activeTest.questions[activeTest.idx];
+      if (!q) return;
       const k = e.key.toLowerCase();
-      if (['a', 'b', 'c', 'd', 'e'].includes(k)) { e.preventDefault(); toggleCurrentOption(k); }
-      else if (e.key === 'ArrowRight' && activeTest.idx < activeTest.questions.length - 1) { activeTest.idx++; sfx.nav(); renderSolver(); }
-      else if (e.key === 'ArrowLeft' && activeTest.idx > 0) { activeTest.idx--; sfx.nav(); renderSolver(); }
-      else if (k === 'f') document.getElementById('flagQBtn').click();
-      else if (e.key === 'Enter' && activeTest.config.mode === 'study') checkCurrentInStudyMode();
+      if (['a','b','c','d','e'].includes(k)) {
+        if (activeTest.submitted || activeTest.checkedInStudy.has(q.id)) return;
+        e.preventDefault();
+        const sel = getSelSet(q.id);
+        if (sel.has(k)) { sel.delete(k); sfx.clickOff(); } else { sel.add(k); sfx.clickOn(); }
+        renderSolver();
+      } else if (e.key === 'ArrowRight' && activeTest.idx < activeTest.questions.length - 1) {
+        activeTest.idx++; sfx.nav(); renderSolver();
+      } else if (e.key === 'ArrowLeft' && activeTest.idx > 0) {
+        activeTest.idx--; sfx.nav(); renderSolver();
+      } else if (e.key === 'Enter' && (activeTest.config.mode === 'study' || activeTest.config.kind === 'marathon')) {
+        checkQuestionInStudyOrMarathon(q.id);
+      }
     });
 
+    // Bootstrap
     document.getElementById('dbLoadedSubtitle').textContent =
-      `${DB.questions.length.toLocaleString('ro-RO')} grile · ${DB.chapters.length} capitole · Text Digital + Compuși Chimie`;
+      `${DB.questions.length.toLocaleString('ro-RO')} grile · Barron's 604p · Cloud Sync`;
     renderChaptersGrid();
+    renderMasteryGrid();
     renderHistoryView();
+    initFirebase();
   </script>
 </body>
 </html>
