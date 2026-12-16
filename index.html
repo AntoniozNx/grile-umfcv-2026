@@ -226,7 +226,54 @@
       display: none; animation: pulseDot 1.8s infinite;
     }
     .live-dot.on { display: inline-block; }
+    .active-count-badge {
+      margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px;
+      background: var(--primary); color: #fff; font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
+      display: none; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .active-count-badge.on { display: inline-flex; }
     @keyframes pulseDot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.6; } }
+
+    /* Multi-Active Tests Switcher Bar */
+    .sessions-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
+      padding: 0.85rem 1rem; margin-bottom: 1rem;
+    }
+    .sessions-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+    .sessions-strip {
+      display: flex; gap: 0.55rem; overflow-x: auto; padding-bottom: 4px;
+    }
+    .session-chip {
+      min-width: 215px; max-width: 265px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.55rem;
+      padding: 0.6rem 0.75rem; border-radius: 12px;
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      cursor: pointer; transition: all 0.18s var(--ease);
+    }
+    .session-chip:hover { border-color: var(--primary); background: var(--surface-hover); transform: translateY(-1px); }
+    .session-chip.active {
+      background: var(--primary-soft); border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .session-chip-title {
+      font-size: 0.8rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 175px;
+    }
+    .session-chip-meta {
+      font-family: var(--mono); font-size: 0.69rem; color: var(--text-2); margin-top: 2px;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .session-cancel-btn {
+      width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+      border: 1px solid transparent; background: transparent; color: var(--text-3);
+      font-size: 0.78rem; display: flex; align-items: center; justify-content: center;
+      transition: all 0.14s;
+    }
+    .session-cancel-btn:hover { background: var(--err-soft); border-color: var(--err); color: var(--err); }
+    .timer-badge.paused { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
 
     .sidebar-footer {
       border-top: 1px solid var(--border);
@@ -864,7 +911,7 @@
         <button class="side-link active" data-view="homeView"><span class="sl-ico">🏠</span><span>Acasă</span></button>
         <button class="side-link" data-view="masteryView"><span class="sl-ico">📚</span><span>Cap-Coadă</span></button>
         <button class="side-link" data-view="builderView"><span class="sl-ico">⚙️</span><span>Generator Test</span></button>
-        <button class="side-link" data-view="solverView" id="solverTabBtn"><span class="sl-ico">📝</span><span>Test Activ</span><span class="live-dot" id="activeTestDot"></span></button>
+        <button class="side-link" data-view="solverView" id="solverTabBtn"><span class="sl-ico">📝</span><span>Teste Active</span><span class="active-count-badge" id="activeCountBadge"></span><span class="live-dot" id="activeTestDot"></span></button>
         <button class="side-link" data-view="barronsView"><span class="sl-ico">📖</span><span>Manual Barron's</span></button>
         <button class="side-link" data-view="profileView"><span class="sl-ico">🏆</span><span>Profil &amp; Statistici</span></button>
       </nav>
@@ -955,6 +1002,15 @@
             <p class="card-sub" style="margin-bottom:0.3rem;">Se resetează zilnic la miezul nopții și oferă bonusuri de XP.</p>
             <div class="quest-list" id="homeQuestsList"></div>
           </div>
+        </div>
+
+        <!-- Ongoing Active Tests on Home (shown dynamically when >=1 active test exists) -->
+        <div class="sessions-bar" id="homeActiveSessionsCard" style="display:none; margin-bottom:1.15rem;">
+          <div class="sessions-head">
+            <span style="font-size:0.88rem; font-weight:700;">📝 Teste în desfășurare (<span id="homeActiveCount">0</span>)</span>
+            <button class="icon-btn" onclick="switchView('solverView')">Deschide managerul →</button>
+          </div>
+          <div class="sessions-strip" id="homeActiveSessionsStrip"></div>
         </div>
 
         <!-- Quick Launch Modes -->
@@ -1142,13 +1198,28 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- VIEW 4: TEST ACTIV & REZULTATE                                      -->
+      <!-- VIEW 4: TESTE ACTIVE (MULTI-SESIUNI) & REZULTATE                    -->
       <!-- =================================================================== -->
       <section id="solverView" class="view-section">
+        <!-- Multi-Active Tests Switcher Bar -->
+        <div class="sessions-bar" id="activeSessionsBar" style="display:none;">
+          <div class="sessions-head">
+            <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+              <strong style="font-size:0.9rem;">📝 Teste Active (<span id="activeSessionsCount">0</span>)</strong>
+              <span style="font-size:0.75rem; color:var(--text-3);">Poți comuta oricând între teste — progresul și cronometrul se salvează automat.</span>
+            </div>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button class="icon-btn" onclick="switchView('builderView')">+ Test Nou</button>
+              <button class="icon-btn" id="cancelAllTestsBtn" style="color:var(--err); display:none;">🗑️ Anulează toate</button>
+            </div>
+          </div>
+          <div class="sessions-strip" id="activeSessionsStrip"></div>
+        </div>
+
         <div id="noActiveTestMsg" class="card" style="text-align:center; padding:3.2rem 1.5rem;">
           <div style="font-size:2.4rem; margin-bottom:0.5rem;">📝</div>
           <h2 style="margin-bottom:0.45rem;">Nu ai niciun test activ</h2>
-          <p style="color:var(--text-2); margin-bottom:1.25rem; font-size:0.88rem;">Pornește un capitol din <strong>Cap-Coadă</strong> sau configurează o simulare din <strong>Generator</strong>.</p>
+          <p style="color:var(--text-2); margin-bottom:1.25rem; font-size:0.88rem;">Poți avea mai multe teste deschise simultan (ex. Cap-Coadă Bio + Simulare Chimie) și poți comuta între ele oricând.</p>
           <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
             <button class="btn-prim" onclick="switchView('masteryView')">📚 Cap-Coadă pe Capitole</button>
             <button class="btn-sec" onclick="switchView('builderView')">⚙️ Generator Test</button>
@@ -1201,6 +1272,7 @@
               <button class="icon-btn" id="toggleListModeBtn" title="Comută 1 câte 1 / Listă">☰ Listă</button>
               <button class="icon-btn" id="exportPdfBtn" title="Print / PDF">🖨️ PDF</button>
               <button class="icon-btn" id="exportHtmlBtn" title="Export HTML autonom">📥 HTML</button>
+              <button class="icon-btn" id="cancelCurrentTestBtn" style="color:var(--err);" title="Anulează și șterge acest test activ">✕ Anulează</button>
               <button class="btn-prim" id="finishTestBtn">✓ Finalizează &amp; Nota</button>
             </div>
           </div>
@@ -1495,8 +1567,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <!-- Cache-busted Question Database & V3 Zero-Noise Barron's Textbook -->
-  <script src="umfcv_bundle.js?v=3"></script>
-  <script src="barrons_book.js?v=3"></script>
+  <script src="umfcv_bundle.js?v=4"></script>
+  <script src="barrons_book.js?v=4"></script>
 
   <script>
     // =========================================================================
@@ -1514,6 +1586,7 @@
     const DB = window.UMFCV_DB || { chapters: [], questions: [] };
     const BARRONS = window.BARRONS_BOOK || { chapters: [] };
     const CHAPTER_MAP = new Map(DB.chapters.map(c => [c.id, c]));
+    const Q_MAP = new Map(DB.questions.map(q => [q.id, q]));
     const BARRONS_MAP = new Map(BARRONS.chapters.map(c => [c.id, c]));
 
     const ALL_OPTS = ['a', 'b', 'c', 'd', 'e'];
@@ -2360,54 +2433,87 @@
     }
 
     // =========================================================================
-    // 6. ACTIVE TEST SOLVER (XP + COMBO + BARRON'S + COUNTDOWN)
+    // 6. MULTI-ACTIVE TESTS MANAGER & SOLVER (XP + COMBO + BARRON'S + COUNTDOWN)
     // =========================================================================
+    const ACTIVE_TESTS_KEY = 'umfcv_active_tests_v4';
+    let activeTests = [];
+    let currentTestId = null;
     let activeTest = null;
     let timerInterval = null;
 
-    function startNewTest(questions, config) {
-      if (!questions || questions.length === 0) {
-        showToast('⚠️', 'Nu există grile disponibile pentru criteriile selectate!');
-        return;
-      }
+    function buildSessionTitle(questions, config) {
+      if (config.kind === 'cap_coada') return `📚 ${config.capTitle || 'Cap-Coadă'}`;
+      if (config.kind === 'marathon') return `🔥 Maraton (${questions.length})`;
+      if (config.mode === 'study') return `📖 Antrenament (${questions.length} gr.)`;
+      return config.timerLimitMin ? `🎯 Simulare ${questions.length} (${config.timerLimitMin}m)` : `🎯 Simulare (${questions.length} gr.)`;
+    }
 
-      activeTest = {
-        questions, config,
-        idx: config.initialIdx || 0,
-        listView: false,
-        answers: {}, strikes: {},
-        checkedInStudy: new Set(), flagged: new Set(), openNotes: new Set(),
-        submitted: false,
-        elapsedSec: 0,
-        remainingSec: (config.timerLimitMin || 0) * 60,
-        paused: false,
-        streak: 0,
-        combo: 0
-      };
+    function saveActiveTests() {
+      try {
+        const serialized = activeTests.slice(0, 12).map(t => ({
+          id: t.id, title: t.title, createdAt: t.createdAt,
+          qIds: t.questions.map(q => q.id),
+          config: t.config, idx: t.idx, listView: t.listView,
+          answers: Object.fromEntries(Object.entries(t.answers).map(([k, v]) => [k, [...v]])),
+          strikes: Object.fromEntries(Object.entries(t.strikes).map(([k, v]) => [k, [...v]])),
+          checkedInStudy: [...t.checkedInStudy],
+          flagged: [...t.flagged],
+          openNotes: [...t.openNotes],
+          submitted: t.submitted,
+          finalGradeStr: t.finalGradeStr || null,
+          elapsedSec: t.elapsedSec,
+          remainingSec: t.remainingSec,
+          paused: t.paused,
+          streak: t.streak,
+          combo: t.combo
+        }));
+        localStorage.setItem(ACTIVE_TESTS_KEY, JSON.stringify({ currentTestId, list: serialized }));
+      } catch (_) {}
+    }
 
-      document.getElementById('noActiveTestMsg').style.display = 'none';
-      document.getElementById('activeTestContainer').style.display = 'block';
-      document.getElementById('resultsDashboard').style.display = 'none';
-      document.getElementById('finishTestBtn').style.display = 'inline-flex';
-      document.getElementById('activeTestDot').classList.add('on');
+    function loadActiveTests() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_TESTS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const restored = [];
+        for (const s of (parsed.list || [])) {
+          const qs = (s.qIds || []).map(id => Q_MAP.get(id)).filter(Boolean);
+          if (qs.length === 0) continue;
+          restored.push({
+            id: s.id, title: s.title || buildSessionTitle(qs, s.config || {}),
+            createdAt: s.createdAt || Date.now(),
+            questions: qs, config: s.config || { mode: 'exam', kind: 'exam', timerLimitMin: 0 },
+            idx: Math.min(s.idx || 0, qs.length - 1),
+            listView: !!s.listView,
+            answers: Object.fromEntries(Object.entries(s.answers || {}).map(([k, v]) => [k, new Set(v)])),
+            strikes: Object.fromEntries(Object.entries(s.strikes || {}).map(([k, v]) => [k, new Set(v)])),
+            checkedInStudy: new Set(s.checkedInStudy || []),
+            flagged: new Set(s.flagged || []),
+            openNotes: new Set(s.openNotes || []),
+            submitted: !!s.submitted,
+            finalGradeStr: s.finalGradeStr || null,
+            elapsedSec: s.elapsedSec || 0,
+            remainingSec: s.remainingSec || 0,
+            paused: true, // Always start paused after reload until user resumes
+            streak: s.streak || 0,
+            combo: s.combo || 0
+          });
+        }
+        activeTests = restored;
+        if (activeTests.length > 0) {
+          const match = activeTests.find(t => t.id === parsed.currentTestId) || activeTests[0];
+          currentTestId = match.id;
+          activeTest = match;
+        }
+      } catch (_) {}
+    }
 
-      const badge = document.getElementById('activeModeBadge');
-      if (config.kind === 'cap_coada') badge.textContent = `📚 Cap-Coadă: ${config.capTitle}`;
-      else if (config.kind === 'marathon') badge.textContent = '🔥 Maraton Fără Greșeală';
-      else if (config.mode === 'study') badge.textContent = '📖 Mod Antrenament';
-      else badge.textContent = config.timerLimitMin ? `🎯 Simulare (${config.timerLimitMin}m)` : '🎯 Simulare Examen';
-
-      document.getElementById('liveStreakBadge').style.display = (config.kind === 'marathon' || config.mode === 'study') ? 'inline-flex' : 'none';
-      document.getElementById('liveStreakBadge').textContent = '🔥 Combo: 0';
-      document.getElementById('toggleListModeBtn').classList.remove('active');
-
-      switchView('solverView');
-      renderSolver();
-
-      if (timerInterval) clearInterval(timerInterval);
-      updateTimerDisplay();
+    function ensureTimerRunning() {
+      if (timerInterval) return;
       timerInterval = setInterval(() => {
         if (!activeTest || activeTest.paused || activeTest.submitted) return;
+        if (!document.getElementById('solverView').classList.contains('active')) return;
         activeTest.elapsedSec++;
         if (activeTest.config.timerLimitMin > 0) {
           activeTest.remainingSec = Math.max(0, activeTest.remainingSec - 1);
@@ -2418,7 +2524,223 @@
           }
         }
         updateTimerDisplay();
+        if (activeTest.elapsedSec % 5 === 0) saveActiveTests();
       }, 1000);
+    }
+
+    function buildSessionChipHtml(t, isCurrent) {
+      const answered = t.questions.filter(q => t.answers[q.id] && t.answers[q.id].size > 0).length;
+      const statusTxt = t.submitted
+        ? `<span style="color:var(--ok);font-weight:700;">✓ Nota ${t.finalGradeStr || ''}</span>`
+        : (t.paused ? `<span style="color:var(--warn);">⏸️ ${formatTime(t.config.timerLimitMin > 0 ? t.remainingSec : t.elapsedSec)}</span>`
+                    : `<span style="color:var(--primary);">▶ ${formatTime(t.config.timerLimitMin > 0 ? t.remainingSec : t.elapsedSec)}</span>`);
+      return `
+        <div class="session-chip ${isCurrent ? 'active' : ''}" data-select-session="${t.id}">
+          <div style="min-width:0; flex:1;">
+            <div class="session-chip-title" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</div>
+            <div class="session-chip-meta">
+              <span>${answered}/${t.questions.length}</span>
+              <span>·</span>
+              ${statusTxt}
+            </div>
+          </div>
+          <button type="button" class="session-cancel-btn" data-cancel-session="${t.id}" title="Anulează și șterge acest test">✕</button>
+        </div>
+      `;
+    }
+
+    function renderActiveSessionsUI() {
+      const count = activeTests.length;
+      const unfinishedCount = activeTests.filter(t => !t.submitted).length;
+      const badge = document.getElementById('activeCountBadge');
+      const dot = document.getElementById('activeTestDot');
+      if (badge) {
+        badge.textContent = String(count);
+        badge.classList.toggle('on', count > 0);
+      }
+      if (dot) dot.classList.remove('on');
+
+      // Solver Sessions Bar
+      const bar = document.getElementById('activeSessionsBar');
+      const strip = document.getElementById('activeSessionsStrip');
+      const cAllBtn = document.getElementById('cancelAllTestsBtn');
+      if (bar && strip) {
+        bar.style.display = count > 0 ? 'block' : 'none';
+        document.getElementById('activeSessionsCount').textContent = String(count);
+        if (cAllBtn) cAllBtn.style.display = count >= 2 ? 'inline-flex' : 'none';
+        strip.innerHTML = activeTests.map(t => buildSessionChipHtml(t, t.id === currentTestId)).join('');
+      }
+
+      // Home Ongoing Sessions Card
+      const homeCard = document.getElementById('homeActiveSessionsCard');
+      const homeStrip = document.getElementById('homeActiveSessionsStrip');
+      if (homeCard && homeStrip) {
+        const ongoing = activeTests.filter(t => !t.submitted);
+        homeCard.style.display = ongoing.length > 0 ? 'block' : 'none';
+        document.getElementById('homeActiveCount').textContent = String(ongoing.length);
+        homeStrip.innerHTML = ongoing.map(t => buildSessionChipHtml(t, t.id === currentTestId)).join('');
+      }
+    }
+
+    function populateResultsDashboardForTest(t) {
+      let totalPts = 0, maxPts = t.questions.length * 5;
+      let bioPts = 0, bioMax = 0, chemPts = 0, chemMax = 0;
+      let perf = 0, part = 0, zero = 0, totalConc = 0;
+      const chapAgg = new Map();
+      for (const q of t.questions) {
+        const g = gradeQuestion(q, t.answers[q.id] || new Set());
+        totalPts += g.points; totalConc += g.concordances;
+        if (g.perfect) perf++; else if (g.partial) part++; else zero++;
+        if (q.subj === 'bio') { bioPts += g.points; bioMax += 5; } else { chemPts += g.points; chemMax += 5; }
+        if (!chapAgg.has(q.chId)) {
+          const c = CHAPTER_MAP.get(q.chId);
+          chapAgg.set(q.chId, { subj: q.subj === 'bio' ? 'Biologie' : 'Chimie', name: c ? c.name : q.chId, n: 0, pts: 0, max: 0 });
+        }
+        const entry = chapAgg.get(q.chId);
+        entry.n++; entry.pts += g.points; entry.max += 5;
+      }
+      const finalGrade = computeTruncatedGrade(totalPts, maxPts);
+      document.getElementById('resGradeBig').textContent = finalGrade.formatted;
+      document.getElementById('resFormulaLine').textContent = `1 + 9 × (${totalPts} / ${maxPts}) = ${finalGrade.formatted} (fără rotunjire)`;
+      document.getElementById('resPtsTotal').textContent = `${totalPts} / ${maxPts} p`;
+      document.getElementById('resBreakdown').textContent = `${perf} perfecte · ${part} parțiale · ${zero} cu 0p`;
+      document.getElementById('resBioPts').textContent = bioMax > 0 ? `${bioPts} / ${bioMax} p` : '—';
+      document.getElementById('resBioGrade').textContent = bioMax > 0 ? `Notă secțiune: ${computeTruncatedGrade(bioPts, bioMax).formatted}` : 'Neinclusă';
+      document.getElementById('resChemPts').textContent = chemMax > 0 ? `${chemPts} / ${chemMax} p` : '—';
+      document.getElementById('resChemGrade').textContent = chemMax > 0 ? `Notă secțiune: ${computeTruncatedGrade(chemPts, chemMax).formatted}` : 'Neinclusă';
+      document.getElementById('resTimeTaken').textContent = formatTime(t.elapsedSec);
+      document.getElementById('resConcTotal').textContent = `Concordanțe: ${totalConc} / ${maxPts}`;
+      document.querySelector('#resChaptersTable tbody').innerHTML = [...chapAgg.values()].map(c => {
+        const pct = Math.round((c.pts / c.max) * 100);
+        return `<tr><td>${c.subj}</td><td>${c.name}</td><td>${c.n}</td><td><strong>${c.pts}</strong> / ${c.max} p</td><td>${pct}%</td></tr>`;
+      }).join('');
+    }
+
+    function syncSolverChromeToActiveTest() {
+      if (!activeTest) {
+        document.getElementById('noActiveTestMsg').style.display = 'block';
+        document.getElementById('activeTestContainer').style.display = 'none';
+        renderActiveSessionsUI();
+        return;
+      }
+      document.getElementById('noActiveTestMsg').style.display = 'none';
+      document.getElementById('activeTestContainer').style.display = 'block';
+      document.getElementById('resultsDashboard').style.display = activeTest.submitted ? 'block' : 'none';
+      document.getElementById('finishTestBtn').style.display = activeTest.submitted ? 'none' : 'inline-flex';
+      if (activeTest.submitted) populateResultsDashboardForTest(activeTest);
+
+      const config = activeTest.config;
+      const badge = document.getElementById('activeModeBadge');
+      if (config.kind === 'cap_coada') badge.textContent = `📚 Cap-Coadă: ${config.capTitle}`;
+      else if (config.kind === 'marathon') badge.textContent = '🔥 Maraton Fără Greșeală';
+      else if (config.mode === 'study') badge.textContent = '📖 Mod Antrenament';
+      else badge.textContent = config.timerLimitMin ? `🎯 Simulare (${config.timerLimitMin}m)` : '🎯 Simulare Examen';
+
+      document.getElementById('liveStreakBadge').style.display = (config.kind === 'marathon' || config.mode === 'study') ? 'inline-flex' : 'none';
+      document.getElementById('liveStreakBadge').textContent = `🔥 Combo: ${activeTest.streak || 0}`;
+      document.getElementById('toggleListModeBtn').classList.toggle('active', !!activeTest.listView);
+
+      updateTimerDisplay();
+      renderSolver();
+      renderActiveSessionsUI();
+    }
+
+    function selectActiveTest(testId, openSolverView = true) {
+      const target = activeTests.find(t => t.id === testId);
+      if (!target) return;
+      if (activeTest && activeTest.id !== target.id && !activeTest.submitted) {
+        activeTest.paused = true;
+      }
+      currentTestId = target.id;
+      activeTest = target;
+      if (!activeTest.submitted) activeTest.paused = false;
+      ensureTimerRunning();
+      saveActiveTests();
+      if (openSolverView) switchView('solverView');
+      syncSolverChromeToActiveTest();
+      sfx.nav();
+    }
+
+    function cancelActiveTest(testId) {
+      const target = activeTests.find(t => t.id === testId);
+      if (!target) return;
+      const answered = target.questions.filter(q => target.answers[q.id] && target.answers[q.id].size > 0).length;
+      if (!target.submitted && answered > 0) {
+        if (!confirm(`Anulezi testul „${target.title}” (${answered}/${target.questions.length} completate)? Progresul din acest test va fi șters.`)) return;
+      }
+      activeTests = activeTests.filter(t => t.id !== testId);
+      if (currentTestId === testId) {
+        if (activeTests.length > 0) {
+          activeTest = activeTests[0];
+          currentTestId = activeTest.id;
+        } else {
+          activeTest = null;
+          currentTestId = null;
+        }
+      }
+      saveActiveTests();
+      syncSolverChromeToActiveTest();
+      showToast('🗑️', `Test anulat: ${target.title}`);
+      sfx.clickOff();
+    }
+
+    function cancelAllActiveTests() {
+      if (activeTests.length === 0) return;
+      if (!confirm(`Sigur anulezi toate cele ${activeTests.length} teste active?`)) return;
+      activeTests = [];
+      activeTest = null;
+      currentTestId = null;
+      saveActiveTests();
+      syncSolverChromeToActiveTest();
+      showToast('🗑️', 'Toate testele active au fost anulate.');
+      sfx.clickOff();
+    }
+
+    function startNewTest(questions, config) {
+      if (!questions || questions.length === 0) {
+        showToast('⚠️', 'Nu există grile disponibile pentru criteriile selectate!');
+        return;
+      }
+      // Pause currently open test instead of overwriting it!
+      if (activeTest && !activeTest.submitted) activeTest.paused = true;
+
+      // If launching the exact same full Cap-Coadă chapter that is already active & unfinished, resume it instead of duplicating!
+      if (config.kind === 'cap_coada' && config.isFullChapter && config.capChId) {
+        const existing = activeTests.find(t => !t.submitted && t.config.kind === 'cap_coada' && t.config.isFullChapter && t.config.capChId === config.capChId);
+        if (existing) {
+          selectActiveTest(existing.id, true);
+          showToast('▶', `Reluat testul activ: ${existing.title}`);
+          return;
+        }
+      }
+
+      const newSession = {
+        id: `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        title: buildSessionTitle(questions, config),
+        createdAt: Date.now(),
+        questions, config,
+        idx: config.initialIdx || 0,
+        listView: false,
+        answers: {}, strikes: {},
+        checkedInStudy: new Set(), flagged: new Set(), openNotes: new Set(),
+        submitted: false,
+        finalGradeStr: null,
+        elapsedSec: 0,
+        remainingSec: (config.timerLimitMin || 0) * 60,
+        paused: false,
+        streak: 0,
+        combo: 0
+      };
+
+      activeTests.unshift(newSession);
+      if (activeTests.length > 12) activeTests.length = 12;
+      currentTestId = newSession.id;
+      activeTest = newSession;
+      saveActiveTests();
+      ensureTimerRunning();
+
+      switchView('solverView');
+      syncSolverChromeToActiveTest();
       sfx.ok();
     }
 
@@ -2426,13 +2748,15 @@
       if (!activeTest) return;
       const tb = document.getElementById('timerBtn');
       const tt = document.getElementById('timerText');
+      const prefix = activeTest.paused && !activeTest.submitted ? '⏸️ ' : '';
       if (activeTest.config.timerLimitMin > 0) {
-        tt.textContent = formatTime(activeTest.remainingSec);
+        tt.textContent = prefix + formatTime(activeTest.remainingSec);
         tb.classList.toggle('urgent', activeTest.remainingSec <= 900 && !activeTest.submitted);
       } else {
-        tt.textContent = formatTime(activeTest.elapsedSec);
+        tt.textContent = prefix + formatTime(activeTest.elapsedSec);
         tb.classList.remove('urgent');
       }
+      tb.classList.toggle('paused', activeTest.paused && !activeTest.submitted);
     }
 
     function getSelSet(qid) {
@@ -2558,6 +2882,8 @@
         col.innerHTML = renderSingleQuestionCard(activeTest.questions[activeTest.idx], activeTest.idx);
       }
       renderNavigatorDots();
+      renderActiveSessionsUI();
+      saveActiveTests();
     }
 
     function renderNavigatorDots() {
@@ -2677,6 +3003,7 @@
       }
 
       const finalGrade = computeTruncatedGrade(totalPts, maxPts);
+      activeTest.finalGradeStr = finalGrade.formatted;
       const modeLabel = activeTest.config.kind === 'cap_coada' ? `Cap-Coadă (${activeTest.config.capTitle})`
         : activeTest.config.kind === 'marathon' ? `Maraton (Streak ${activeTest.streak})`
         : activeTest.config.mode === 'study' ? 'Antrenament' : 'Simulare Examen';
@@ -2709,9 +3036,10 @@
 
       document.getElementById('resultsDashboard').style.display = 'block';
       document.getElementById('finishTestBtn').style.display = 'none';
+      saveActiveTests();
       if (finalGrade.numeric >= 8.5) fireConfetti(70);
       sfx.ok();
-      renderSolver();
+      syncSolverChromeToActiveTest();
       refreshAllViewsData();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -3130,8 +3458,9 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
     function switchView(viewId) {
       document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === viewId));
       document.querySelectorAll('.side-link, .mob-nav-btn').forEach(t => t.classList.toggle('active', t.dataset.view === viewId));
-      if (viewId === 'homeView') renderHomeView();
+      if (viewId === 'homeView') { renderHomeView(); renderActiveSessionsUI(); }
       if (viewId === 'masteryView') renderMasteryGrid();
+      if (viewId === 'solverView') syncSolverChromeToActiveTest();
       if (viewId === 'profileView') renderProfileAndStatsView();
       if (viewId === 'barronsView' && !document.getElementById('barronsReaderBody').innerHTML) renderBarronsChapter(barronsCurChId);
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -3387,7 +3716,26 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
       sfx.nav(); renderSolver();
     });
     document.getElementById('finishTestBtn').addEventListener('click', () => finishActiveTest(false));
-    document.getElementById('timerBtn').addEventListener('click', () => { if (activeTest && !activeTest.submitted) activeTest.paused = !activeTest.paused; });
+    document.getElementById('cancelCurrentTestBtn').addEventListener('click', () => { if (activeTest) cancelActiveTest(activeTest.id); });
+    document.getElementById('cancelAllTestsBtn').addEventListener('click', cancelAllActiveTests);
+    document.getElementById('timerBtn').addEventListener('click', () => {
+      if (!activeTest || activeTest.submitted) return;
+      activeTest.paused = !activeTest.paused;
+      updateTimerDisplay();
+      renderActiveSessionsUI();
+      saveActiveTests();
+      sfx.nav();
+    });
+
+    // Click delegation on both Solver Sessions Bar & Home Ongoing Sessions Card
+    function handleSessionStripClick(e) {
+      const cancelBtn = e.target.closest('[data-cancel-session]');
+      if (cancelBtn) { e.stopPropagation(); cancelActiveTest(cancelBtn.dataset.cancelSession); return; }
+      const selChip = e.target.closest('[data-select-session]');
+      if (selChip) { selectActiveTest(selChip.dataset.selectSession, true); }
+    }
+    document.getElementById('activeSessionsStrip').addEventListener('click', handleSessionStripClick);
+    document.getElementById('homeActiveSessionsStrip').addEventListener('click', handleSessionStripClick);
     document.getElementById('exportPdfBtn').addEventListener('click', exportCurrentTestAsPdf);
     document.getElementById('exportPdfFromResultBtn').addEventListener('click', exportCurrentTestAsPdf);
     document.getElementById('exportHtmlBtn').addEventListener('click', exportCurrentTestAsHtml);
@@ -3541,8 +3889,10 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
     // Bootstrap V3
     applyTheme(document.documentElement.getAttribute('data-theme') || 'dark', false);
     refreshDailyStreakStatus();
+    loadActiveTests();
     document.getElementById('dbLoadedSubtitle').textContent = `${DB.questions.length.toLocaleString('ro-RO')} grile · Barron's · Cloud`;
     refreshAllViewsData();
+    syncSolverChromeToActiveTest();
     initFirebase();
   </script>
 </body>
