@@ -450,6 +450,29 @@
     }
     .google-btn:hover { border-color: var(--primary); background: var(--surface-2); }
 
+    .barrons-h3 {
+      font-family: var(--sans); font-size: 0.96rem; font-weight: 800; letter-spacing: 0.03em;
+      color: var(--primary); margin: 1.25rem 0 0.55rem; padding-bottom: 0.3rem;
+      border-bottom: 1.5px solid var(--primary-soft); text-transform: uppercase;
+    }
+    .barrons-fig-box {
+      font-family: var(--sans); font-size: 0.85rem; line-height: 1.55;
+      background: var(--primary-soft); border-left: 3px solid var(--primary);
+      border-radius: 0 8px 8px 0; padding: 0.65rem 0.9rem; margin: 0.85rem 0;
+      color: var(--text);
+    }
+    .barrons-labels-box {
+      font-family: var(--sans); font-size: 0.78rem; line-height: 1.6;
+      background: var(--surface-2); border: 1px dashed var(--border-strong);
+      border-radius: 8px; padding: 0.55rem 0.8rem; margin: 0.65rem 0;
+      color: var(--text-2);
+    }
+    .barrons-bullet-list {
+      margin: 0.45rem 0 0.85rem 1.25rem; padding: 0; list-style: disc;
+    }
+    .barrons-bullet-list li { margin-bottom: 0.3rem; }
+    .barrons-para { text-align: justify; }
+
     @media (max-width: 640px) {
       .navbar-inner { padding: 0.55rem 0.8rem; }
       .main-wrap { padding: 0.9rem 0.8rem 3.5rem; }
@@ -1755,6 +1778,29 @@
       });
     }
 
+    function stripBarronsTag(s) {
+      return (s || '').replace(/^\[\[(?:H3|FIG|LABELS)\]\]\s*/, '');
+    }
+
+    function renderBarronsBlockHtml(rawBlock) {
+      if (rawBlock.startsWith('[[H3]] ')) {
+        return `<h3 class="barrons-h3">${escapeHtml(rawBlock.slice(7))}</h3>`;
+      }
+      if (rawBlock.startsWith('[[FIG]] ')) {
+        return `<div class="barrons-fig-box">🖼️ ${escapeHtml(rawBlock.slice(8))}</div>`;
+      }
+      if (rawBlock.startsWith('[[LABELS]] ')) {
+        return `<div class="barrons-labels-box"><strong>📐 Structuri ilustrate în figură:</strong> ${escapeHtml(rawBlock.slice(11))}</div>`;
+      }
+      if (rawBlock.includes('\n• ')) {
+        const parts = rawBlock.split('\n• ');
+        const lead = parts[0].trim();
+        const items = parts.slice(1).map(x => `<li>${escapeHtml(x.trim())}</li>`).join('');
+        return `${lead ? `<p class="barrons-para">${escapeHtml(lead.replace(/^•\s*/, ''))}</p>` : ''}<ul class="barrons-bullet-list">${items}</ul>`;
+      }
+      return `<p class="barrons-para">${escapeHtml(rawBlock)}</p>`;
+    }
+
     function openBarronsLookupForQuestion(qid) {
       const q = DB.questions.find(x => x.id === qid);
       if (!q) return;
@@ -1769,7 +1815,9 @@
       for (const ch of searchChapters) {
         for (const pg of ch.pages) {
           const paras = pg.t.split(/\n\n+/);
-          for (const para of paras) {
+          for (const rawPara of paras) {
+            if (rawPara.startsWith('[[LABELS]] ') || rawPara.startsWith('[[H3]] ')) continue;
+            const para = stripBarronsTag(rawPara);
             if (para.length < 45) continue;
             const np = normRo(para);
             let score = 0;
@@ -1850,7 +1898,7 @@
       if (!ch) return;
       document.getElementById('barronsClearSearchBtn').style.display = 'none';
       document.getElementById('barronsCurrentTitle').textContent = ch.name;
-      document.getElementById('barronsCurrentMeta').textContent = `Paginile ${ch.pStart}–${ch.pEnd} din Barron's (${ch.pages.length} pagini)`;
+      document.getElementById('barronsCurrentMeta').textContent = `Teorie curată · Paginile ${ch.pStart}–${ch.pEnd} din Barron's (${ch.pages.length} pagini)`;
       const pBtn = document.getElementById('barronsPracticeChapterBtn');
       if (CHAPTER_MAP.has(chId)) {
         pBtn.style.display = 'inline-flex';
@@ -1864,7 +1912,7 @@
       body.innerHTML = ch.pages.map(pg => `
         <div class="barrons-page-card" id="bp_${pg.p}">
           <span class="barrons-page-badge">Pagina ${pg.p}</span>
-          ${pg.t.split(/\n\n+/).map(p => `<p class="barrons-para">${escapeHtml(p)}</p>`).join('')}
+          ${pg.t.split(/\n\n+/).map(p => renderBarronsBlockHtml(p)).join('')}
         </div>
       `).join('');
     }
@@ -1876,7 +1924,8 @@
       const results = [];
       for (const ch of BARRONS.chapters) {
         for (const pg of ch.pages) {
-          for (const para of pg.t.split(/\n\n+/)) {
+          for (const rawPara of pg.t.split(/\n\n+/)) {
+            const para = stripBarronsTag(rawPara);
             const np = normRo(para);
             if (terms.every(t => np.includes(t))) {
               results.push({ chId: ch.id, chName: ch.name, page: pg.p, para });
