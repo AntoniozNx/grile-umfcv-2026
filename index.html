@@ -1638,6 +1638,9 @@
         achievements: [],  // array of unlocked badge IDs
         rewardedChapters: [],
         barronsLookups: 0,
+        activeSessions: [],
+        cancelledSessionIds: [],
+        currentTestId: null,
         profile: {
           name: '',
           avatar: '🩺',
@@ -1660,7 +1663,9 @@
             dailyActivity: p.dailyActivity || {},
             claimedQuests: p.claimedQuests || {},
             achievements: Array.isArray(p.achievements) ? p.achievements : [],
-            rewardedChapters: Array.isArray(p.rewardedChapters) ? p.rewardedChapters : []
+            rewardedChapters: Array.isArray(p.rewardedChapters) ? p.rewardedChapters : [],
+            activeSessions: Array.isArray(p.activeSessions) ? p.activeSessions : [],
+            cancelledSessionIds: Array.isArray(p.cancelledSessionIds) ? p.cancelledSessionIds : []
           };
         }
       } catch (_) {}
@@ -1673,12 +1678,20 @@
     function mergeStats(localS, cloudS) {
       if (!cloudS) return localS;
       const merged = defaultStats();
-      // Merge qStats keeping higher attempts
+      // Merge qStats keeping higher attempts or newer timestamp, preserving lastSel
       const allQids = new Set([...Object.keys(localS.qStats || {}), ...Object.keys(cloudS.qStats || {})]);
       for (const id of allQids) {
         const l = localS.qStats?.[id], c = cloudS.qStats?.[id];
-        if (l && c) merged.qStats[id] = (c.attempts >= l.attempts) ? { ...c } : { ...l };
-        else merged.qStats[id] = { ...(c || l) };
+        if (l && c) {
+          const pickCloud = (c.attempts > l.attempts) || (c.attempts === l.attempts && (c.at || 0) >= (l.at || 0));
+          const win = pickCloud ? { ...c } : { ...l };
+          if (!win.lastSel && (pickCloud ? l.lastSel : c.lastSel)) {
+            win.lastSel = pickCloud ? l.lastSel : c.lastSel;
+          }
+          merged.qStats[id] = win;
+        } else {
+          merged.qStats[id] = { ...(c || l) };
+        }
       }
       merged.favs = [...new Set([...(localS.favs || []), ...(cloudS.favs || [])])];
       merged.notes = { ...(cloudS.notes || {}), ...(localS.notes || {}) };
@@ -1686,7 +1699,29 @@
       for (const ch of allChs) {
         merged.capProgress[ch] = { lastIdx: Math.max(localS.capProgress?.[ch]?.lastIdx || 0, cloudS.capProgress?.[ch]?.lastIdx || 0) };
       }
-      merged.lastCapChId = cloudS.lastCapChId || localS.lastCapChId || 'bio_01';
+      merged.lastCapChId = (localS.updatedAt || 0) >= (cloudS.updatedAt || 0)
+        ? (localS.lastCapChId || cloudS.lastCapChId || 'bio_01')
+        : (cloudS.lastCapChId || localS.lastCapChId || 'bio_01');
+
+      // Merge cancelled session tombstones & activeSessions across devices!
+      const cancelSet = new Set([...(localS.cancelledSessionIds || []), ...(cloudS.cancelledSessionIds || [])]);
+      merged.cancelledSessionIds = [...cancelSet].slice(-60);
+
+      const sessMap = new Map();
+      const scoreSession = (s) => {
+        const ansCnt = Object.values(s.answers || {}).filter(a => Array.isArray(a) && a.length > 0).length;
+        const chkCnt = (s.checkedInStudy || []).length;
+        return Math.max(ansCnt, chkCnt) * 100000 + (s.updatedAt || s.createdAt || 0) / 1e9;
+      };
+      for (const s of [...(cloudS.activeSessions || []), ...(localS.activeSessions || [])]) {
+        if (!s || !s.id || cancelSet.has(s.id)) continue;
+        const prev = sessMap.get(s.id);
+        if (!prev || scoreSession(s) >= scoreSession(prev)) sessMap.set(s.id, s);
+      }
+      merged.activeSessions = [...sessMap.values()]
+        .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
+        .slice(0, 12);
+      merged.currentTestId = localS.currentTestId || cloudS.currentTestId || merged.activeSessions[0]?.id || null;
 
       // Merge dailyActivity keeping max per calendar day
       const allDays = new Set([...Object.keys(localS.dailyActivity || {}), ...Object.keys(cloudS.dailyActivity || {})]);
@@ -1781,12 +1816,14 @@
                 userStats = mergeStats(userStats, snap.data());
                 if (userStats.profile?.theme) applyTheme(userStats.profile.theme, false);
                 try { localStorage.setItem(STATS_KEY, JSON.stringify(userStats)); } catch (_) {}
+                rehydrateActiveTestsFromStats();
               }
               if (!userStats.profile.name && user.displayName) {
                 userStats.profile.name = user.displayName.split(' ')[0];
               }
               await pushStatsToCloud();
               refreshAllViewsData();
+              syncSolverChromeToActiveTest();
             } catch (e) { console.warn('Cloud load error:', e); }
           }
         });
@@ -2221,7 +2258,7 @@
       // Resume last Cap-Coadă chapter
       const resChId = CHAPTER_MAP.has(userStats.lastCapChId) ? userStats.lastCapChId : 'bio_01';
       const resCh = CHAPTER_MAP.get(resChId);
-      const resIdx = userStats.capProgress?.[resChId]?.lastIdx || 0;
+      const resIdx = getSmartResumeIdxForChapter(resChId);
       document.getElementById('homeResumeTitle').textContent = resCh
         ? `${resCh.name} (poziția #${resIdx + 1} / ${resCh.total})`
         : '1. Introducere în anatomie și fiziologie';
@@ -2367,6 +2404,24 @@
 
     let pendingChunkChId = null;
 
+    function getSmartResumeIdxForChapter(chId) {
+      const qs = DB.questions.filter(q => q.chId === chId);
+      if (qs.length === 0) return 0;
+      // If an unfinished full Cap-Coadă session is already open for this chapter, honor its first unchecked question or current position
+      const openSess = activeTests.find(t => !t.submitted && t.config.kind === 'cap_coada' && t.config.isFullChapter && t.config.capChId === chId);
+      if (openSess) {
+        if (!openSess.checkedInStudy.has(qs[openSess.idx]?.id)) return openSess.idx;
+        const nextUn = qs.findIndex(q => !openSess.checkedInStudy.has(q.id));
+        return nextUn >= 0 ? nextUn : openSess.idx;
+      }
+      // Otherwise pick first question not yet in qStats (or saved lastIdx if ahead)
+      const firstUnseen = qs.findIndex(q => !userStats.qStats[q.id]);
+      const savedIdx = userStats.capProgress?.[chId]?.lastIdx || 0;
+      if (firstUnseen > 0) return firstUnseen;
+      if (firstUnseen === -1) return qs.length - 1;
+      return Math.min(savedIdx, qs.length - 1);
+    }
+
     function renderMasteryGrid() {
       const grid = document.getElementById('masteryGrid');
       const list = DB.chapters.filter(c => c.subj === builderState.masteryDisc);
@@ -2381,8 +2436,8 @@
           if (st) { if (st.lastPts === 5) mastered++; else missed++; }
         }
         const pct = Math.round((mastered / qs.length) * 100);
-        const savedIdx = userStats.capProgress?.[ch.id]?.lastIdx || 0;
-        const hasResume = savedIdx > 0 && savedIdx < qs.length;
+        const savedIdx = getSmartResumeIdxForChapter(ch.id);
+        const hasResume = (mastered + missed) > 0 || (savedIdx > 0 && savedIdx < qs.length);
 
         return `
           <div class="mastery-card">
@@ -2448,63 +2503,147 @@
       return config.timerLimitMin ? `🎯 Simulare ${questions.length} (${config.timerLimitMin}m)` : `🎯 Simulare (${questions.length} gr.)`;
     }
 
-    function saveActiveTests() {
+    function serializeActiveTestsList() {
+      return activeTests.slice(0, 12).map(t => ({
+        id: t.id, title: t.title, createdAt: t.createdAt, updatedAt: t.updatedAt || Date.now(),
+        qIds: t.questions.map(q => q.id),
+        config: t.config, idx: t.idx, listView: t.listView,
+        answers: Object.fromEntries(Object.entries(t.answers).map(([k, v]) => [k, [...v]])),
+        strikes: Object.fromEntries(Object.entries(t.strikes).map(([k, v]) => [k, [...v]])),
+        legacyPts: t.legacyPts || {},
+        checkedInStudy: [...t.checkedInStudy],
+        flagged: [...t.flagged],
+        openNotes: [...t.openNotes],
+        submitted: t.submitted,
+        finalGradeStr: t.finalGradeStr || null,
+        elapsedSec: t.elapsedSec,
+        remainingSec: t.remainingSec,
+        paused: t.paused,
+        streak: t.streak,
+        combo: t.combo
+      }));
+    }
+
+    function hydrateCapCoadaSession(t) {
+      if (!t || t.submitted) return;
+      if (t.config?.kind !== 'cap_coada' || !t.config?.isFullChapter) return;
+      if (!t.legacyPts) t.legacyPts = {};
+      if (!t.retryingQids) t.retryingQids = new Set();
+      for (const q of t.questions) {
+        if (t.checkedInStudy.has(q.id) || t.retryingQids.has(q.id)) continue;
+        const st = userStats.qStats?.[q.id];
+        if (!st) continue;
+        t.checkedInStudy.add(q.id);
+        if (Array.isArray(st.lastSel) && st.lastSel.length > 0) {
+          t.answers[q.id] = new Set(st.lastSel);
+          delete t.legacyPts[q.id];
+        } else if (st.lastPts === 5) {
+          // Legacy perfect solve before lastSel existed -> exact barem!
+          t.answers[q.id] = new Set(q.ans);
+          delete t.legacyPts[q.id];
+        } else {
+          // Legacy <5p solve without recorded options -> preserve exact score & solved status
+          t.legacyPts[q.id] = st.lastPts;
+        }
+      }
+    }
+
+    function getEffectiveGrade(q, testObj) {
+      const sel = testObj.answers[q.id] || new Set();
+      if (sel.size === 0 && testObj.legacyPts && testObj.legacyPts[q.id] !== undefined) {
+        const pts = testObj.legacyPts[q.id];
+        const optDetails = {};
+        for (const opt of ALL_OPTS) {
+          const isCorrect = q.ans.includes(opt);
+          optDetails[opt] = { isMarked: false, isCorrect, isConcordant: !isCorrect };
+        }
+        return {
+          points: pts, concordances: pts, marked: 0, annulled: pts === 0,
+          perfect: pts === 5, partial: pts > 0 && pts < 5, optDetails,
+          reason: `Rezolvată anterior (${pts}/5p) · poți apăsa „Reîncearcă” pentru a o reface`
+        };
+      }
+      return gradeQuestion(q, sel);
+    }
+
+    function deserializeSession(s) {
+      const qs = (s.qIds || []).map(id => Q_MAP.get(id)).filter(Boolean);
+      if (qs.length === 0) return null;
+      const obj = {
+        id: s.id, title: s.title || buildSessionTitle(qs, s.config || {}),
+        createdAt: s.createdAt || Date.now(),
+        updatedAt: s.updatedAt || s.createdAt || Date.now(),
+        questions: qs, config: s.config || { mode: 'exam', kind: 'exam', timerLimitMin: 0 },
+        idx: Math.min(s.idx || 0, qs.length - 1),
+        listView: !!s.listView,
+        answers: Object.fromEntries(Object.entries(s.answers || {}).map(([k, v]) => [k, new Set(v)])),
+        strikes: Object.fromEntries(Object.entries(s.strikes || {}).map(([k, v]) => [k, new Set(v)])),
+        legacyPts: s.legacyPts || {},
+        retryingQids: new Set(),
+        checkedInStudy: new Set(s.checkedInStudy || []),
+        flagged: new Set(s.flagged || []),
+        openNotes: new Set(s.openNotes || []),
+        submitted: !!s.submitted,
+        finalGradeStr: s.finalGradeStr || null,
+        elapsedSec: s.elapsedSec || 0,
+        remainingSec: s.remainingSec || 0,
+        paused: true,
+        streak: s.streak || 0,
+        combo: s.combo || 0
+      };
+      hydrateCapCoadaSession(obj);
+      return obj;
+    }
+
+    function saveActiveTests(syncCloud = true) {
       try {
-        const serialized = activeTests.slice(0, 12).map(t => ({
-          id: t.id, title: t.title, createdAt: t.createdAt,
-          qIds: t.questions.map(q => q.id),
-          config: t.config, idx: t.idx, listView: t.listView,
-          answers: Object.fromEntries(Object.entries(t.answers).map(([k, v]) => [k, [...v]])),
-          strikes: Object.fromEntries(Object.entries(t.strikes).map(([k, v]) => [k, [...v]])),
-          checkedInStudy: [...t.checkedInStudy],
-          flagged: [...t.flagged],
-          openNotes: [...t.openNotes],
-          submitted: t.submitted,
-          finalGradeStr: t.finalGradeStr || null,
-          elapsedSec: t.elapsedSec,
-          remainingSec: t.remainingSec,
-          paused: t.paused,
-          streak: t.streak,
-          combo: t.combo
-        }));
+        if (activeTest) activeTest.updatedAt = Date.now();
+        const serialized = serializeActiveTestsList();
         localStorage.setItem(ACTIVE_TESTS_KEY, JSON.stringify({ currentTestId, list: serialized }));
+        userStats.activeSessions = serialized;
+        userStats.currentTestId = currentTestId;
+        try { localStorage.setItem(STATS_KEY, JSON.stringify(userStats)); } catch (_) {}
+        if (syncCloud) scheduleCloudSync();
+      } catch (_) {}
+    }
+
+    function rehydrateActiveTestsFromStats() {
+      const list = (userStats.activeSessions || []).map(deserializeSession).filter(Boolean);
+      if (list.length === 0 && activeTests.length === 0) return;
+      const prevCurId = currentTestId;
+      const wasRunning = activeTest && !activeTest.paused && !activeTest.submitted;
+      activeTests = list;
+      for (const t of activeTests) hydrateCapCoadaSession(t);
+      if (activeTests.length > 0) {
+        const match = activeTests.find(t => t.id === (prevCurId || userStats.currentTestId)) || activeTests[0];
+        currentTestId = match.id;
+        activeTest = match;
+        if (wasRunning && !activeTest.submitted) activeTest.paused = false;
+      } else {
+        currentTestId = null;
+        activeTest = null;
+      }
+      try {
+        localStorage.setItem(ACTIVE_TESTS_KEY, JSON.stringify({ currentTestId, list: serializeActiveTestsList() }));
       } catch (_) {}
     }
 
     function loadActiveTests() {
       try {
         const raw = localStorage.getItem(ACTIVE_TESTS_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        const restored = [];
-        for (const s of (parsed.list || [])) {
-          const qs = (s.qIds || []).map(id => Q_MAP.get(id)).filter(Boolean);
-          if (qs.length === 0) continue;
-          restored.push({
-            id: s.id, title: s.title || buildSessionTitle(qs, s.config || {}),
-            createdAt: s.createdAt || Date.now(),
-            questions: qs, config: s.config || { mode: 'exam', kind: 'exam', timerLimitMin: 0 },
-            idx: Math.min(s.idx || 0, qs.length - 1),
-            listView: !!s.listView,
-            answers: Object.fromEntries(Object.entries(s.answers || {}).map(([k, v]) => [k, new Set(v)])),
-            strikes: Object.fromEntries(Object.entries(s.strikes || {}).map(([k, v]) => [k, new Set(v)])),
-            checkedInStudy: new Set(s.checkedInStudy || []),
-            flagged: new Set(s.flagged || []),
-            openNotes: new Set(s.openNotes || []),
-            submitted: !!s.submitted,
-            finalGradeStr: s.finalGradeStr || null,
-            elapsedSec: s.elapsedSec || 0,
-            remainingSec: s.remainingSec || 0,
-            paused: true, // Always start paused after reload until user resumes
-            streak: s.streak || 0,
-            combo: s.combo || 0
-          });
-        }
+        const parsed = raw ? JSON.parse(raw) : null;
+        const sourceList = (parsed && Array.isArray(parsed.list) && parsed.list.length > 0)
+          ? parsed.list
+          : (userStats.activeSessions || []);
+        const restored = sourceList.map(deserializeSession).filter(Boolean);
         activeTests = restored;
         if (activeTests.length > 0) {
-          const match = activeTests.find(t => t.id === parsed.currentTestId) || activeTests[0];
+          const wantedId = parsed?.currentTestId || userStats.currentTestId;
+          const match = activeTests.find(t => t.id === wantedId) || activeTests[0];
           currentTestId = match.id;
           activeTest = match;
+          userStats.activeSessions = serializeActiveTestsList();
+          userStats.currentTestId = currentTestId;
         }
       } catch (_) {}
     }
@@ -2529,7 +2668,7 @@
     }
 
     function buildSessionChipHtml(t, isCurrent) {
-      const answered = t.questions.filter(q => t.answers[q.id] && t.answers[q.id].size > 0).length;
+      const answered = t.questions.filter(q => (t.answers[q.id] && t.answers[q.id].size > 0) || t.checkedInStudy.has(q.id)).length;
       const statusTxt = t.submitted
         ? `<span style="color:var(--ok);font-weight:700;">✓ Nota ${t.finalGradeStr || ''}</span>`
         : (t.paused ? `<span style="color:var(--warn);">⏸️ ${formatTime(t.config.timerLimitMin > 0 ? t.remainingSec : t.elapsedSec)}</span>`
@@ -2588,7 +2727,7 @@
       let perf = 0, part = 0, zero = 0, totalConc = 0;
       const chapAgg = new Map();
       for (const q of t.questions) {
-        const g = gradeQuestion(q, t.answers[q.id] || new Set());
+        const g = getEffectiveGrade(q, t);
         totalPts += g.points; totalConc += g.concordances;
         if (g.perfect) perf++; else if (g.partial) part++; else zero++;
         if (q.subj === 'bio') { bioPts += g.points; bioMax += 5; } else { chemPts += g.points; chemMax += 5; }
@@ -2664,10 +2803,11 @@
     function cancelActiveTest(testId) {
       const target = activeTests.find(t => t.id === testId);
       if (!target) return;
-      const answered = target.questions.filter(q => target.answers[q.id] && target.answers[q.id].size > 0).length;
+      const answered = target.questions.filter(q => (target.answers[q.id] && target.answers[q.id].size > 0) || target.checkedInStudy.has(q.id)).length;
       if (!target.submitted && answered > 0) {
-        if (!confirm(`Anulezi testul „${target.title}” (${answered}/${target.questions.length} completate)? Progresul din acest test va fi șters.`)) return;
+        if (!confirm(`Anulezi testul „${target.title}” (${answered}/${target.questions.length} completate)? Progresul statistic al grilelor deja verificate rămâne salvat în profil.`)) return;
       }
+      userStats.cancelledSessionIds = [...new Set([...(userStats.cancelledSessionIds || []), testId])].slice(-60);
       activeTests = activeTests.filter(t => t.id !== testId);
       if (currentTestId === testId) {
         if (activeTests.length > 0) {
@@ -2687,6 +2827,7 @@
     function cancelAllActiveTests() {
       if (activeTests.length === 0) return;
       if (!confirm(`Sigur anulezi toate cele ${activeTests.length} teste active?`)) return;
+      userStats.cancelledSessionIds = [...new Set([...(userStats.cancelledSessionIds || []), ...activeTests.map(t => t.id)])].slice(-60);
       activeTests = [];
       activeTest = null;
       currentTestId = null;
@@ -2704,10 +2845,11 @@
       // Pause currently open test instead of overwriting it!
       if (activeTest && !activeTest.submitted) activeTest.paused = true;
 
-      // If launching the exact same full Cap-Coadă chapter that is already active & unfinished, resume it instead of duplicating!
+      // If launching the exact same full Cap-Coadă chapter that is already active & unfinished, resume & hydrate it instead of duplicating!
       if (config.kind === 'cap_coada' && config.isFullChapter && config.capChId) {
         const existing = activeTests.find(t => !t.submitted && t.config.kind === 'cap_coada' && t.config.isFullChapter && t.config.capChId === config.capChId);
         if (existing) {
+          hydrateCapCoadaSession(existing);
           selectActiveTest(existing.id, true);
           showToast('▶', `Reluat testul activ: ${existing.title}`);
           return;
@@ -2718,10 +2860,12 @@
         id: `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         title: buildSessionTitle(questions, config),
         createdAt: Date.now(),
+        updatedAt: Date.now(),
         questions, config,
         idx: config.initialIdx || 0,
         listView: false,
         answers: {}, strikes: {},
+        legacyPts: {}, retryingQids: new Set(),
         checkedInStudy: new Set(), flagged: new Set(), openNotes: new Set(),
         submitted: false,
         finalGradeStr: null,
@@ -2731,6 +2875,7 @@
         streak: 0,
         combo: 0
       };
+      hydrateCapCoadaSession(newSession);
 
       activeTests.unshift(newSession);
       if (activeTests.length > 12) activeTests.length = 12;
@@ -2774,17 +2919,19 @@
       const strk = getStrikeSet(q.id);
       const isCS = q.type === 'CS';
       const isRevealed = activeTest.submitted || activeTest.checkedInStudy.has(q.id);
-      const grade = isRevealed ? gradeQuestion(q, sel) : null;
+      const grade = isRevealed ? getEffectiveGrade(q, activeTest) : null;
       const ch = CHAPTER_MAP.get(q.chId);
       const isFav = (userStats.favs || []).includes(q.id);
       const noteText = userStats.notes?.[q.id] || '';
       const noteOpen = activeTest.openNotes.has(q.id) || (noteText.length > 0 && isRevealed);
+      const canRetrySingle = !activeTest.submitted && activeTest.checkedInStudy.has(q.id) && activeTest.config.mode === 'study';
 
       const fbHtml = grade ? `
         <div class="feedback-banner" style="background:${grade.perfect ? 'var(--ok-soft)' : grade.partial ? 'var(--warn-soft)' : 'var(--err-soft)'}; border:1px solid ${grade.perfect ? 'var(--ok)' : grade.partial ? 'var(--warn)' : 'var(--err)'};">
           <div><strong>${grade.points} / 5 puncte</strong> · ${grade.reason}</div>
-          <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
             <span style="font-family:var(--mono); font-weight:700;">Barem: ${q.ans.map(x => x.toUpperCase()).join(', ')}</span>
+            ${canRetrySingle ? `<button type="button" class="icon-btn" style="padding:0.3rem 0.62rem; font-size:0.74rem;" data-retry-qid="${q.id}" title="Refă această grilă">🔁 Reîncearcă</button>` : ''}
             ${q.subj === 'bio' ? `<button type="button" class="btn-prim" style="padding:0.32rem 0.72rem; font-size:0.75rem;" data-barrons-lookup="${q.id}">📖 Vezi în Barron's</button>` : ''}
           </div>
         </div>
@@ -2872,7 +3019,8 @@
       const col = document.getElementById('solverCardsColumn');
       if (activeTest.config.kind === 'cap_coada' && activeTest.config.isFullChapter && activeTest.config.capChId && !activeTest.submitted) {
         if (!userStats.capProgress) userStats.capProgress = {};
-        userStats.capProgress[activeTest.config.capChId] = { lastIdx: activeTest.idx };
+        const prevIdx = userStats.capProgress[activeTest.config.capChId]?.lastIdx || 0;
+        userStats.capProgress[activeTest.config.capChId] = { lastIdx: Math.max(prevIdx, activeTest.idx) };
         userStats.lastCapChId = activeTest.config.capChId;
         saveUserStats();
       }
@@ -2891,12 +3039,12 @@
       let answeredCount = 0;
       grid.innerHTML = activeTest.questions.map((q, i) => {
         const sel = getSelSet(q.id);
-        if (sel.size > 0) answeredCount++;
         const isRev = activeTest.submitted || activeTest.checkedInStudy.has(q.id);
+        if (sel.size > 0 || isRev) answeredCount++;
         let cls = (i === activeTest.idx && !activeTest.listView) ? ' current' : '';
         if (activeTest.flagged.has(q.id)) cls += ' flagged';
         if (isRev) {
-          const g = gradeQuestion(q, sel);
+          const g = getEffectiveGrade(q, activeTest);
           cls += g.perfect ? ' st-ok' : g.partial ? ' st-part' : ' st-err';
         } else if (sel.size > 0) {
           const warn = (q.type === 'CM' && (sel.size === 1 || sel.size === 5)) || (q.type === 'CS' && sel.size > 1);
@@ -2908,11 +3056,13 @@
       document.getElementById('navCountRatio').textContent = `${answeredCount}/${activeTest.questions.length}`;
     }
 
-    function recordSingleQuestionStat(q, pts, grantXp = true) {
+    function recordSingleQuestionStat(q, pts, grantXp = true, selSet = null) {
       const prev = userStats.qStats[q.id] || { attempts: 0, perfect: 0, lastPts: 0 };
       prev.attempts++;
       if (pts === 5) prev.perfect++;
       prev.lastPts = pts;
+      prev.at = Date.now();
+      if (selSet) prev.lastSel = [...selSet];
       userStats.qStats[q.id] = prev;
       const xpGain = pts === 5 ? 10 : pts > 0 ? 5 : 2;
       touchDailyActivity(q.subj, pts === 5, xpGain);
@@ -2925,9 +3075,12 @@
       if (!activeTest) return;
       const q = activeTest.questions.find(x => x.id === qid);
       if (!q || activeTest.checkedInStudy.has(qid)) return;
+      const selSet = getSelSet(qid);
       activeTest.checkedInStudy.add(qid);
-      const g = gradeQuestion(q, getSelSet(qid));
-      recordSingleQuestionStat(q, g.points, true);
+      if (activeTest.retryingQids) activeTest.retryingQids.delete(qid);
+      if (activeTest.legacyPts) delete activeTest.legacyPts[qid];
+      const g = gradeQuestion(q, selSet);
+      recordSingleQuestionStat(q, g.points, true, selSet);
 
       if (g.perfect) {
         activeTest.streak++;
@@ -2963,7 +3116,7 @@
     function finishActiveTest(force = false) {
       if (!activeTest || activeTest.submitted) return;
       const totalQ = activeTest.questions.length;
-      const unanswered = activeTest.questions.filter(q => getSelSet(q.id).size === 0).length;
+      const unanswered = activeTest.questions.filter(q => getSelSet(q.id).size === 0 && !activeTest.checkedInStudy.has(q.id)).length;
       if (!force && unanswered > 0 && !confirm(`Mai ai ${unanswered} întrebări nemarcate (0p). Finalizezi și calculezi nota oficială UMFCV?`)) return;
 
       activeTest.submitted = true;
@@ -2976,7 +3129,8 @@
       const chapAgg = new Map();
 
       for (const q of activeTest.questions) {
-        const g = gradeQuestion(q, getSelSet(q.id));
+        const sel = getSelSet(q.id);
+        const g = getEffectiveGrade(q, activeTest);
         totalPts += g.points;
         totalConc += g.concordances;
         if (g.perfect) perf++; else if (g.partial) part++; else zero++;
@@ -2990,11 +3144,15 @@
         const entry = chapAgg.get(q.chId);
         entry.n++; entry.pts += g.points; entry.max += 5;
 
-        if (!activeTest.checkedInStudy.has(q.id)) {
+        // In study/cap_coada mode, NEVER pollute qStats / Coada de Greșeli with skipped blank questions!
+        const shouldRecordStat = !activeTest.checkedInStudy.has(q.id) && (activeTest.config.mode !== 'study' || sel.size > 0);
+        if (shouldRecordStat) {
           const prev = userStats.qStats[q.id] || { attempts: 0, perfect: 0, lastPts: 0 };
           prev.attempts++;
           if (g.perfect) prev.perfect++;
           prev.lastPts = g.points;
+          prev.at = Date.now();
+          prev.lastSel = [...sel];
           userStats.qStats[q.id] = prev;
           const qXp = g.perfect ? 10 : g.partial ? 5 : 2;
           batchXp += qXp;
@@ -3195,7 +3353,7 @@
       const pBtn = document.getElementById('barronsPracticeChapterBtn');
       if (CHAPTER_MAP.has(chId)) {
         pBtn.style.display = 'inline-flex';
-        pBtn.onclick = () => launchCapCoada(chId, userStats.capProgress?.[chId]?.lastIdx || 0);
+        pBtn.onclick = () => launchCapCoada(chId, getSmartResumeIdxForChapter(chId));
       } else pBtn.style.display = 'none';
 
       const body = document.getElementById('barronsReaderBody');
@@ -3596,7 +3754,7 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
     // Cap-Coadă Hub Events
     document.getElementById('masteryGrid').addEventListener('click', (e) => {
       const startBtn = e.target.closest('[data-cap-start]');
-      if (startBtn) { launchCapCoada(startBtn.dataset.capStart, userStats.capProgress?.[startBtn.dataset.capStart]?.lastIdx || 0); return; }
+      if (startBtn) { launchCapCoada(startBtn.dataset.capStart, getSmartResumeIdxForChapter(startBtn.dataset.capStart)); return; }
       const chunkBtn = e.target.closest('[data-cap-chunk]');
       if (chunkBtn) {
         pendingChunkChId = chunkBtn.dataset.capChunk;
@@ -3651,6 +3809,16 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
       }
       const checkBtn = e.target.closest('[data-check-qid]');
       if (checkBtn) { checkQuestionInStudyOrMarathon(checkBtn.dataset.checkQid); return; }
+      const retryBtn = e.target.closest('[data-retry-qid]');
+      if (retryBtn) {
+        const qid = retryBtn.dataset.retryQid;
+        activeTest.checkedInStudy.delete(qid);
+        activeTest.answers[qid] = new Set();
+        if (activeTest.legacyPts) delete activeTest.legacyPts[qid];
+        if (!activeTest.retryingQids) activeTest.retryingQids = new Set();
+        activeTest.retryingQids.add(qid);
+        sfx.nav(); renderSolver(); return;
+      }
       const barLookup = e.target.closest('[data-barrons-lookup]');
       if (barLookup) { openBarronsLookupForQuestion(barLookup.dataset.barronsLookup); return; }
       const favBtn = e.target.closest('[data-fav-qid]');
@@ -3744,7 +3912,8 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
       const len = activeTest.questions.length;
       for (let s = 1; s <= len; s++) {
         const i = (activeTest.idx + s) % len;
-        if (getSelSet(activeTest.questions[i].id).size === 0) {
+        const qid = activeTest.questions[i].id;
+        if (getSelSet(qid).size === 0 && !activeTest.checkedInStudy.has(qid)) {
           activeTest.idx = i; sfx.nav();
           if (activeTest.listView) document.getElementById(`qcard_${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           else renderSolver();
@@ -3756,7 +3925,7 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
 
     document.getElementById('retryMistakesFromResultBtn').addEventListener('click', () => {
       if (!activeTest) return;
-      const missed = activeTest.questions.filter(q => gradeQuestion(q, getSelSet(q.id)).points < 5);
+      const missed = activeTest.questions.filter(q => getEffectiveGrade(q, activeTest).points < 5);
       if (missed.length === 0) { showToast('🎉', 'Felicitări! Ai avut 5/5p la toate grilele!'); return; }
       startNewTest(missed, { ...activeTest.config, mode: 'study', isFullChapter: false, timerLimitMin: 0, initialIdx: 0 });
     });
@@ -3810,7 +3979,9 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
     document.getElementById('clearHistoryBtn').addEventListener('click', () => {
       if (!confirm('Sigur dorești să resetezi tot progresul (inclusiv din cloud dacă ești conectat)?')) return;
       userStats = defaultStats();
-      saveUserStats(); refreshAllViewsData(); showToast('🗑️', 'Progresul a fost resetat.');
+      activeTests = []; activeTest = null; currentTestId = null;
+      try { localStorage.removeItem(ACTIVE_TESTS_KEY); } catch (_) {}
+      saveUserStats(); syncSolverChromeToActiveTest(); refreshAllViewsData(); showToast('🗑️', 'Progresul a fost resetat.');
     });
 
     // Firebase Auth Modal & Level Up Modal Events
@@ -3884,6 +4055,12 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
       } else if (e.key === 'Enter' && (activeTest.config.mode === 'study' || activeTest.config.kind === 'marathon')) {
         checkQuestionInStudyOrMarathon(q.id);
       }
+    });
+
+    // Flush state reliably on tab hide / close so zero answers are ever lost
+    window.addEventListener('pagehide', () => { saveActiveTests(false); pushStatsToCloud(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') { saveActiveTests(false); pushStatsToCloud(); }
     });
 
     // Bootstrap V3
