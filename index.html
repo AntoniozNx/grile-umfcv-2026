@@ -1158,6 +1158,7 @@
                 <option value="cs">Doar Simplu (*)</option>
                 <option value="cm">Doar Multiplu</option>
               </select>
+              <button class="btn-prim" id="capPracticeWrongBtn" style="display:none; padding:0.4rem 0.76rem; min-height:36px; font-size:0.78rem;" title="Rezolvă din nou doar grilele roșii/galbene din acest capitol și actualizează-le în Cap-Coadă">🔁 Refă greșitele (0)</button>
               <button class="icon-btn" id="capToggleListBtn" title="1 câte 1 / Listă">☰ Listă</button>
               <button class="btn-danger" id="capResetCurrentBtn" style="padding:0.4rem 0.72rem; min-height:36px;" title="Resetează de la #1 acest capitol">↺ Reset Capitol</button>
             </div>
@@ -1883,6 +1884,60 @@
       return s;
     }
 
+    // Reconciles Cap-Coadă solved items whenever a previously attempted question in Cap-Coadă
+    // was re-solved more recently in Coadă Greșeli / Teste (including retroactive fixes!)
+    function reconcileCapStateWithNewerStats(s) {
+      if (!s || !s.capState || !s.qStats) return s;
+      for (const [cid, chObj] of Object.entries(s.capState)) {
+        if (!chObj || !chObj.solved) continue;
+        const resetAt = chObj.resetAt || 0;
+        for (const [qid, capSol] of Object.entries(chObj.solved)) {
+          const st = s.qStats[qid];
+          const q = Q_MAP.get(qid);
+          if (!st || !q) continue;
+          const stAt = st.at || 0;
+          const capAt = capSol.at || 0;
+          const isNewerSolve = stAt > capAt && stAt > resetAt;
+          const isRetroactiveFix = capSol.pts < 5 && st.lastPts > capSol.pts && (stAt >= resetAt || resetAt === 0);
+          if (isNewerSolve || isRetroactiveFix) {
+            const sel = (Array.isArray(st.lastSel) && st.lastSel.length > 0)
+              ? [...st.lastSel]
+              : (st.lastPts === 5 ? [...q.ans] : (capSol.sel || []));
+            chObj.solved[qid] = {
+              sel,
+              pts: st.lastPts,
+              at: Math.max(stAt, capAt, Date.now())
+            };
+          }
+        }
+      }
+      return s;
+    }
+
+    // Live helper called whenever a question is graded in any Test / Coadă Greșeli:
+    // If that question was ALREADY reached/attempted in Cap-Coadă, update its Cap-Coadă dot & score too!
+    function syncQuestionResultToCapCoadaIfAttempted(q, selIterable, pts, ts = Date.now()) {
+      const chEntry = userStats.capState?.[q.chId];
+      if (!chEntry || !chEntry.solved || !chEntry.solved[q.id]) return;
+      chEntry.solved[q.id] = {
+        sel: [...selIterable],
+        pts,
+        at: ts
+      };
+    }
+
+    function isQuestionInMistakesQueue(q) {
+      const st = userStats.qStats?.[q.id];
+      const capSol = userStats.capState?.[q.chId]?.solved?.[q.id];
+      if (st && capSol) {
+        // Use whichever attempt happened more recently
+        return ((capSol.at || 0) > (st.at || 0) ? capSol.pts : st.lastPts) < 5;
+      }
+      if (st) return st.lastPts < 5;
+      if (capSol) return capSol.pts < 5;
+      return false;
+    }
+
     function loadLocalStats() {
       try {
         const raw = localStorage.getItem(STATS_KEY) || localStorage.getItem(LEGACY_STATS_KEY);
@@ -1903,7 +1958,7 @@
             activeSessions: Array.isArray(p.activeSessions) ? p.activeSessions : [],
             cancelledSessionIds: Array.isArray(p.cancelledSessionIds) ? p.cancelledSessionIds : []
           };
-          return migrateCapCoadaToV4IfNeeded(loaded);
+          return reconcileCapStateWithNewerStats(migrateCapCoadaToV4IfNeeded(loaded));
         }
       } catch (_) {}
       return defaultStats();
@@ -2055,7 +2110,7 @@
         theme: localStorage.getItem(THEME_KEY) || cloudS.profile?.theme || localS.profile?.theme || 'dark'
       };
       merged.updatedAt = Date.now();
-      return merged;
+      return reconcileCapStateWithNewerStats(merged);
     }
 
     function saveUserStats(immediateCloud = false) {
@@ -2814,7 +2869,7 @@
         const capPerf = userStats.capState?.[q.chId]?.solved?.[q.id]?.pts === 5;
         const st = userStats.qStats[q.id];
         if (capPerf || st?.lastPts === 5) { if (q.subj === 'bio') bioPerf++; else chemPerf++; }
-        if (st && st.lastPts < 5) mistakes++;
+        if (isQuestionInMistakesQueue(q)) mistakes++;
       }
       const bioTotal = DB.questions.filter(q => q.subj === 'bio').length;
       const chemTotal = DB.questions.length - bioTotal;
@@ -2917,6 +2972,7 @@
               <button class="btn-cap" style="flex:1; font-size:0.78rem; padding:0.46rem 0.65rem;" data-cap-open="${ch.id}">
                 ${st.solvedCount > 0 && st.solvedCount < st.total ? `▶ Continuă (#${nextNum})` : (st.solvedCount === st.total ? '✓ Revezi Capitolul' : `▶ Începe (1 → ${st.total})`)}
               </button>
+              ${st.wrongCount > 0 ? `<button class="btn-sec" style="padding:0.44rem 0.62rem; font-size:0.76rem; color:var(--warn); border-color:var(--warn-border);" data-cap-fix-wrong="${ch.id}" title="Refă cele ${st.wrongCount} grile greșite din acest capitol">🔁 ${st.wrongCount}</button>` : ''}
               ${st.solvedCount > 0 ? `<button class="btn-danger" style="padding:0.44rem 0.62rem; font-size:0.76rem;" data-cap-reset="${ch.id}" title="Resetează acest capitol la #1">↺</button>` : ''}
               ${ch.subj === 'bio' ? `<button class="btn-sec" style="font-size:0.77rem; padding:0.44rem 0.62rem;" data-open-barrons="${ch.id}" title="Citește capitolul în Barron's">📖</button>` : ''}
             </div>
@@ -2985,6 +3041,11 @@
       document.getElementById('capWbTitleBadge').textContent = `📚 ${ch ? ch.name : ''}`;
       document.getElementById('capWbProgressText').textContent = `${st.solvedCount} / ${st.total} rezolvate (${st.perfCount} cu 5/5p)`;
       document.getElementById('capToggleListBtn').classList.toggle('active', capWbState.listView);
+      const fixWrongBtn = document.getElementById('capPracticeWrongBtn');
+      if (fixWrongBtn) {
+        fixWrongBtn.style.display = st.wrongCount > 0 ? 'inline-flex' : 'none';
+        fixWrongBtn.textContent = `🔁 Refă greșitele (${st.wrongCount})`;
+      }
 
       const col = document.getElementById('capCardsColumn');
       if (list.length === 0) {
@@ -3099,8 +3160,8 @@
       const set = new Set(chIds);
       const favSet = new Set(userStats.favs || []);
       let pool = DB.questions.filter(q => set.has(q.chId));
-      if (filterType === 'unseen') pool = pool.filter(q => !userStats.qStats[q.id]);
-      else if (filterType === 'mistakes') pool = pool.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5);
+      if (filterType === 'unseen') pool = pool.filter(q => !userStats.qStats[q.id] && !userStats.capState?.[q.chId]?.solved?.[q.id]);
+      else if (filterType === 'mistakes') pool = pool.filter(q => isQuestionInMistakesQueue(q));
       else if (filterType === 'favs') pool = pool.filter(q => favSet.has(q.id));
       return pool;
     }
@@ -3158,9 +3219,9 @@
       if (count <= 0 || pool.length === 0) return [];
       let ordered;
       if (filterType === 'smart') {
-        const miss = shuffle(pool.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5));
-        const unseen = shuffle(pool.filter(q => !userStats.qStats[q.id]));
-        const rest = shuffle(pool.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts === 5));
+        const miss = shuffle(pool.filter(q => isQuestionInMistakesQueue(q)));
+        const unseen = shuffle(pool.filter(q => !userStats.qStats[q.id] && !userStats.capState?.[q.chId]?.solved?.[q.id]));
+        const rest = shuffle(pool.filter(q => !isQuestionInMistakesQueue(q) && (userStats.qStats[q.id] || userStats.capState?.[q.chId]?.solved?.[q.id])));
         ordered = [...miss, ...unseen, ...rest];
       } else {
         const byCh = new Map();
@@ -3571,9 +3632,12 @@
       activeTest.checkedInStudy.add(qid);
       const g = gradeQuestion(q, selSet);
 
+      const nowTs = Date.now();
       const prev = userStats.qStats[q.id] || { attempts: 0, perfect: 0, lastPts: 0 };
-      prev.attempts++; if (g.perfect) prev.perfect++; prev.lastPts = g.points; prev.at = Date.now(); prev.lastSel = [...selSet];
+      prev.attempts++; if (g.perfect) prev.perfect++; prev.lastPts = g.points; prev.at = nowTs; prev.lastSel = [...selSet];
       userStats.qStats[q.id] = prev;
+      // Sync directly to Cap-Coadă if this question was already attempted in Cap-Coadă!
+      syncQuestionResultToCapCoadaIfAttempted(q, selSet, g.points, nowTs);
       const xpGain = g.perfect ? 10 : g.partial ? 5 : 2;
       touchDailyActivity(q.subj, g.perfect, xpGain);
       awardXp(xpGain, true);
@@ -3616,9 +3680,12 @@
         totalPts += g.points;
         const shouldRec = !activeTest.checkedInStudy.has(q.id) && (activeTest.config.mode !== 'study' || sel.size > 0);
         if (shouldRec) {
+          const nowTs = Date.now();
           const prev = userStats.qStats[q.id] || { attempts: 0, perfect: 0, lastPts: 0 };
-          prev.attempts++; if (g.perfect) prev.perfect++; prev.lastPts = g.points; prev.at = Date.now(); prev.lastSel = [...sel];
+          prev.attempts++; if (g.perfect) prev.perfect++; prev.lastPts = g.points; prev.at = nowTs; prev.lastSel = [...sel];
           userStats.qStats[q.id] = prev;
+          // Sync directly to Cap-Coadă if this question was already attempted in Cap-Coadă!
+          syncQuestionResultToCapCoadaIfAttempted(q, sel, g.points, nowTs);
           const qXp = g.perfect ? 10 : g.partial ? 5 : 2;
           batchXp += qXp;
           touchDailyActivity(q.subj, g.perfect, qXp);
@@ -3956,8 +4023,8 @@
 
       const tests = userStats.tests || [];
       const entries = Object.values(userStats.qStats || {});
-      const mastered = entries.filter(x => x.lastPts === 5).length;
-      const mistakes = entries.filter(x => x.lastPts < 5).length;
+      const mastered = DB.questions.filter(q => userStats.qStats?.[q.id]?.lastPts === 5 || userStats.capState?.[q.chId]?.solved?.[q.id]?.pts === 5).length;
+      const mistakes = DB.questions.filter(q => isQuestionInMistakesQueue(q)).length;
       let totalCapSolved = 0, totalCapPerf = 0;
       for (const ch of DB.chapters) {
         const cs = getCapChapterStats(ch.id);
@@ -4196,10 +4263,12 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
       ];
       startNewTest(list, { mode: 'exam', kind: 'exam', order: 'official', blindMode: false, timerLimitMin: 180, customTitle: '🎯 Simulare Oficială 100' });
     }
-    function startMistakesSession() {
-      const list = DB.questions.filter(q => userStats.qStats[q.id] && userStats.qStats[q.id].lastPts < 5);
+    function startMistakesSession(specificChapterId = null) {
+      const list = DB.questions.filter(q => (!specificChapterId || q.chId === specificChapterId) && isQuestionInMistakesQueue(q));
       if (list.length === 0) { showToast('✨', 'Nu ai nicio grilă în coada de greșeli!'); return; }
-      startNewTest(shuffle(list), { mode: 'study', kind: 'study', order: 'fullmix', blindMode: false, timerLimitMin: 0, customTitle: `🔁 Coadă Greșeli (${list.length})` });
+      const ch = specificChapterId ? CHAPTER_MAP.get(specificChapterId) : null;
+      const title = ch ? `🔁 Greșeli: ${ch.name} (${list.length})` : `🔁 Coadă Greșeli (${list.length})`;
+      startNewTest(shuffle(list), { mode: 'study', kind: 'study', order: 'fullmix', blindMode: false, timerLimitMin: 0, customTitle: title });
     }
     function startFavsSession() {
       const favSet = new Set(userStats.favs || []);
@@ -4211,7 +4280,7 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
     document.getElementById('homeSimBtn').addEventListener('click', startOfficialSim);
     document.getElementById('homeBlitzBtn').addEventListener('click', () => startNewTest(shuffle(DB.questions).slice(0, 15), { mode: 'exam', kind: 'exam', order: 'fullmix', blindMode: false, timerLimitMin: 15, customTitle: '⚡ Blitz 15 (15m)' }));
     document.getElementById('homeMarathonBtn').addEventListener('click', () => startNewTest(shuffle(DB.questions).slice(0, 120), { mode: 'study', kind: 'marathon', order: 'fullmix', blindMode: false, timerLimitMin: 0 }));
-    document.getElementById('homeMistakesBtn').addEventListener('click', startMistakesSession);
+    document.getElementById('homeMistakesBtn').addEventListener('click', () => startMistakesSession(null));
     document.getElementById('homeFavsBtn').addEventListener('click', startFavsSession);
 
     // Cap-Coadă Hub & Workbook Events
@@ -4222,6 +4291,8 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
     document.getElementById('masteryGrid').addEventListener('click', (e) => {
       const openBtn = e.target.closest('[data-cap-open]');
       if (openBtn) { openCapWorkbook(openBtn.dataset.capOpen); return; }
+      const fixBtn = e.target.closest('[data-cap-fix-wrong]');
+      if (fixBtn) { startMistakesSession(fixBtn.dataset.capFixWrong); return; }
       const resetBtn = e.target.closest('[data-cap-reset]');
       if (resetBtn) { resetSingleCapCoadaChapter(resetBtn.dataset.capReset); return; }
       const barBtn = e.target.closest('[data-open-barrons]');
@@ -4229,6 +4300,9 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
     });
 
     document.getElementById('capBackToHubBtn').addEventListener('click', closeCapWorkbook);
+    document.getElementById('capPracticeWrongBtn').addEventListener('click', () => {
+      if (capWbState.chId) startMistakesSession(capWbState.chId);
+    });
     document.getElementById('capWbFilterSel').addEventListener('change', (e) => {
       capWbState.filter = e.target.value; capWbState.idx = 0; renderCapWorkbook();
     });
@@ -4398,7 +4472,7 @@ document.getElementById('finBtn').onclick=function(){DONE=true;let pts=0;QS.forE
       const pool = getFilteredPool([...builderState.selectedChapters], 'all');
       startNewTest(shuffle(pool).slice(0, 120), { mode: 'study', kind: 'marathon', order: 'fullmix', blindMode: false, timerLimitMin: 0 });
     });
-    document.getElementById('presetMistakesBtn').addEventListener('click', startMistakesSession);
+    document.getElementById('presetMistakesBtn').addEventListener('click', () => startMistakesSession(null));
     document.getElementById('presetFavsBtn').addEventListener('click', startFavsSession);
 
     document.getElementById('generateTestBtn').addEventListener('click', () => {
